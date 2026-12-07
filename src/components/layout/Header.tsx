@@ -244,10 +244,10 @@ const Header: React.FC = () => {
           to="/"
           className="btn btn-outline"
           style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '999px' }}
-          title="Open Speak Hub 3D Public Website"
+          title="Open Speak Hub Academy Website"
         >
           <Globe size={14} />
-          <span>3D Website</span>
+          <span>Public Website</span>
         </Link>
         <button className="icon-btn" onClick={toggleDarkMode} title="Toggle theme">
           {isDarkMode ? <Sun size={20} className="text-muted" /> : <Moon size={20} className="text-muted" />}

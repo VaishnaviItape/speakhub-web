@@ -133,7 +133,7 @@ const Login: React.FC = () => {
         <div className="login-footer">
           <p style={{ marginBottom: '8px' }}>
             <Link to="/" className="login-footer-link">
-              ← Back to Speak Hub 3D Website
+              ← Back to Speak Hub Website
             </Link>
           </p>
           <p>
