@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Award,
   BookOpen,
   Building2,
   Calculator,
@@ -35,9 +34,7 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import { SpeakHub3DCanvas } from '../../components/3d/SpeakHub3DCanvas';
 import { StudentJourney3D } from '../../components/3d/StudentJourney3D';
-import { Tilt3DCard } from '../../components/3d/Tilt3DCard';
 import {
   ACADEMY_INFO,
   OFFICIAL_SPEAKHUB_COURSES,
@@ -49,11 +46,11 @@ import {
   type TestimonialItem,
 } from '../../data/testimonialsData';
 import logo from '../../assets/logo.png';
-import classroomPhoto from '../../assets/students/student-1.jpg';
-import handsRaisedPhoto from '../../assets/students/student-2.jpg';
-import indianStudentsPhoto from '../../assets/students/student-3.jpg';
-import readingClassPhoto from '../../assets/students/student-4.jpg';
-import smilingStudentPhoto from '../../assets/students/student-5.jpg';
+import indianClassroomSlates from '../../assets/students/in-1.jpg';
+import indianStudentsSmiling from '../../assets/students/in-2.jpg';
+import indianGirlsClass from '../../assets/students/in-3.jpg';
+import indianBoySmile from '../../assets/students/in-5.jpg';
+import indianGirlsWalk from '../../assets/students/student-3.jpg';
 import './LandingPage.css';
 
 const DEMO_SLOTS = ['09:00 AM', '11:00 AM', '04:00 PM', '06:00 PM', 'Sat Activity (10 AM)'];
@@ -73,25 +70,25 @@ const JOURNEY_STEPS = [
   {
     step: 1,
     title: 'Find Your Course',
-    desc: 'Choose Foundation, Abacus, Phonics, Junior Spoken, or Advance English for your goal.',
+    desc: 'Pick Foundation, Abacus, Phonics, Junior Spoken, or Advance English for your goal.',
     color: '#2e86de',
   },
   {
     step: 2,
     title: 'Submit Inquiry / Free Demo',
-    desc: 'Pick a convenient date and time slot online or at our Warje-Malwadi, Pune center.',
-    color: '#57b847',
+    desc: 'Select your preferred date and time slot online or at our Warje, Pune classroom.',
+    color: '#48a942',
   },
   {
     step: 3,
     title: 'Attend Free Demo Batch',
-    desc: 'Experience interactive speaking sessions, friendly faculty, and Saturday activities.',
-    color: '#f5b82e',
+    desc: 'Meet Santosh Sir & our faculty, join speaking practice & Saturday fun activities.',
+    color: '#d97706',
   },
   {
     step: 4,
     title: 'Master in English',
-    desc: 'Graduate with fluent conversation, clear pronunciation, and lifelong confidence!',
+    desc: 'Graduate with fluent spoken English, clear pronunciation & full confidence!',
     color: '#e11d48',
   },
 ];
@@ -101,15 +98,15 @@ const LOCAL_FEEDBACK_KEY = 'speakhub_local_testimonials_v1';
 const getCourseIcon = (key: SpeakHubCourseCatalogItem['iconKey']) => {
   switch (key) {
     case 'foundation':
-      return <BookOpen size={24} />;
+      return <BookOpen size={22} />;
     case 'abacus':
-      return <Calculator size={24} />;
+      return <Calculator size={22} />;
     case 'phonics':
-      return <Mic size={24} />;
+      return <Mic size={22} />;
     case 'junior':
-      return <Sparkles size={24} />;
+      return <Sparkles size={22} />;
     case 'advance':
-      return <GraduationCap size={24} />;
+      return <GraduationCap size={22} />;
   }
 };
 
@@ -118,11 +115,11 @@ export const LandingPage: React.FC = () => {
 
   // Live courses merged with official 5 courses
   const [courses, setCourses] = useState<SpeakHubCourseCatalogItem[]>(OFFICIAL_SPEAKHUB_COURSES);
-  const [activeCourseIdx, setActiveCourseIdx] = useState(0);
 
-  // Horizontal Scroll-Driven 4-Step Learning Journey State
+  // Journey State: 4 Step Cards at top + BIG Girl/Boy walking & graduating below
   const journeyRef = useRef<HTMLDivElement>(null);
-  const [journeyProgress, setJourneyProgress] = useState(0); // 0 to 3
+  const [activeStepIdx, setActiveStepIdx] = useState(0); // 0..3
+  const [manualLocked, setManualLocked] = useState(false);
   const [learnerGender, setLearnerGender] = useState<'boy' | 'girl'>('girl');
 
   // Testimonials & Feedback State
@@ -173,27 +170,26 @@ export const LandingPage: React.FC = () => {
     }
   }, [location.pathname]);
 
-  // Scroll listener to smoothly drive horizontal 4-step journey on scroll
+  // Gentle scroll-linked step advance when scrolling naturally past Journey section
   useEffect(() => {
     const handleScroll = () => {
+      if (manualLocked) return;
       const el = journeyRef.current;
       if (!el) return;
-      if (window.innerWidth <= 960) return;
-
       const rect = el.getBoundingClientRect();
-      const scrollableDistance = el.offsetHeight - window.innerHeight;
-      if (scrollableDistance <= 0) return;
-
-      const scrolled = Math.min(Math.max(-rect.top, 0), scrollableDistance);
-      const ratio = scrolled / scrollableDistance;
-      setJourneyProgress(ratio * 3);
+      const vh = window.innerHeight;
+      if (rect.top < vh * 0.75 && rect.bottom > vh * 0.25) {
+        const progress = (vh * 0.75 - rect.top) / (rect.height * 0.7);
+        const clamped = Math.max(0, Math.min(0.99, progress));
+        setActiveStepIdx(Math.min(3, Math.floor(clamped * 4)));
+      }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [manualLocked]);
 
-  // Load live courses from Firestore (merge fees/updates into official 5 courses)
+  // Load live courses from Firestore
   useEffect(() => {
     const loadCourses = async () => {
       try {
@@ -289,7 +285,6 @@ export const LandingPage: React.FC = () => {
   }, [firebaseTestimonials, reviewCategory, reviewSearch]);
 
   const displayedTestimonials = allTestimonials.slice(0, visibleReviewsCount);
-  const activeStepIdx = Math.min(3, Math.round(journeyProgress));
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -299,15 +294,8 @@ export const LandingPage: React.FC = () => {
   };
 
   const handleSelectJourneyStep = (idx: number) => {
-    setJourneyProgress(idx);
-    const el = journeyRef.current;
-    if (el && window.innerWidth > 960) {
-      const scrollableDistance = el.offsetHeight - window.innerHeight;
-      if (scrollableDistance > 0) {
-        const targetY = el.offsetTop + (idx / 3) * scrollableDistance;
-        window.scrollTo({ top: targetY, behavior: 'smooth' });
-      }
-    }
+    setManualLocked(true);
+    setActiveStepIdx(idx);
   };
 
   const handleBookCourse = (course: SpeakHubCourseCatalogItem) => {
@@ -460,7 +448,7 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="sh-landing-root">
-      {/* PERMANENT FIXED NAVIGATION HEADER */}
+      {/* PERMANENT FIXED HEADER */}
       <header className="sh-nav">
         <div className="sh-nav-inner">
           <Link to="/" className="sh-brand">
@@ -472,11 +460,11 @@ export const LandingPage: React.FC = () => {
           </Link>
 
           <nav className="sh-nav-links">
-            <button type="button" className="sh-nav-link" onClick={() => scrollToSection('about')}>
-              About
-            </button>
             <button type="button" className="sh-nav-link" onClick={() => scrollToSection('journey')}>
               Learning Steps
+            </button>
+            <button type="button" className="sh-nav-link" onClick={() => scrollToSection('about')}>
+              About
             </button>
             <button type="button" className="sh-nav-link" onClick={() => scrollToSection('courses')}>
               Courses
@@ -505,32 +493,30 @@ export const LandingPage: React.FC = () => {
         </div>
       </header>
 
-      {/* HERO SECTION WITH FULL-BLEED STUDENT BACKGROUND + FOREGROUND COLLAGE */}
+      {/* SIMPLE HERO WITH AUTHENTIC INDIAN STUDENT PHOTOGRAPHY */}
       <section className="sh-hero">
         <div
           className="sh-hero-bg-photo"
-          style={{ backgroundImage: `url(${readingClassPhoto})` }}
+          style={{ backgroundImage: `url(${indianClassroomSlates})` }}
         />
         <div className="sh-hero-bg-overlay" />
-        <SpeakHub3DCanvas activeCourseIndex={activeCourseIdx} />
 
         <div className="sh-hero-grid">
           <div>
-            <div className="sh-hero-badge">
-              <Sparkles size={14} />
-              <span>Warje-Malwadi, Pune &amp; Live Online Classes</span>
+            <div className="sh-hero-kicker">
+              Warje-Malwadi, Pune &amp; Live Online Classes
             </div>
 
             <h1 className="sh-hero-title">
               Overcome Fear. <br />
-              Speak English <span className="sh-hero-title-accent">Confidently.</span>
+              Speak English <span>Confidently.</span>
             </h1>
 
             <p className="sh-hero-subtitle">
-              Join <strong>Speak Hub Academy</strong> founded by{' '}
-              <strong>{ACADEMY_INFO.founderName}</strong> ({ACADEMY_INFO.founderCredentials}). Master{' '}
+              Welcome to <strong>Speak Hub Academy</strong>, founded by{' '}
+              <strong>{ACADEMY_INFO.founderName}</strong> ({ACADEMY_INFO.founderCredentials}). Learn{' '}
               <strong>Foundation, Abacus, Phonics, Junior Spoken &amp; Advance English</strong>{' '}
-              through daily speaking practice &amp; joyful Saturday activities.
+              with personal attention and daily speaking practice.
             </p>
 
             <div className="sh-hero-cta-row">
@@ -551,7 +537,7 @@ export const LandingPage: React.FC = () => {
                 className="sh-btn-red"
                 onClick={() => scrollToSection('courses')}
               >
-                <span>Explore All 5 Courses</span>
+                <span>View Our Courses</span>
                 <ChevronRight size={17} />
               </button>
 
@@ -562,7 +548,7 @@ export const LandingPage: React.FC = () => {
                 className="sh-btn-ghost"
               >
                 <PlayCircle size={16} color="#e11d48" />
-                <span>Watch YouTube Demos</span>
+                <span>YouTube Demos</span>
               </a>
             </div>
 
@@ -576,151 +562,140 @@ export const LandingPage: React.FC = () => {
                 <span>Kids to Corporate</span>
               </div>
               <div className="sh-stat-pill">
-                <strong>Online + Offline</strong>
-                <span>Warje-Malwadi, Pune</span>
+                <strong>Online &amp; Offline</strong>
+                <span>Warje, Pune</span>
               </div>
             </div>
           </div>
 
-          <div className="sh-photo-stage">
-            <div className="sh-float-pill-top">
-              <Award size={16} color="#e11d48" />
-              <span>Personal Attention in Every Batch</span>
-            </div>
-
-            <Tilt3DCard maxTilt={9} className="sh-main-student-card">
+          <div className="sh-hero-photo-wrap">
+            <div className="sh-hero-photo-card">
               <img
-                src={handsRaisedPhoto}
-                alt="Happy Speak Hub students raising hands in class"
-                className="sh-main-student-img"
+                src={indianStudentsSmiling}
+                alt="Happy Indian students smiling in Speak Hub Academy classroom"
               />
-              <div style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div className="sh-hero-photo-caption">
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: '0.96rem', color: '#0f172a' }}>
-                    Joyful Classroom &amp; Live Online Learning
+                  <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#111827' }}>
+                    Friendly Teachers &amp; Small Batches
                   </div>
-                  <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                    Phonics • Abacus • Spoken English • Interviews
+                  <div style={{ fontSize: '0.8rem', color: '#6b7280' }}>
+                    Daily Spoken Practice • Phonics • Abacus
                   </div>
                 </div>
                 <span
                   style={{
                     fontSize: '0.75rem',
-                    fontWeight: 800,
+                    fontWeight: 700,
                     padding: '5px 12px',
                     borderRadius: '999px',
-                    background: '#fff1f2',
-                    color: '#be123c',
+                    background: '#dcfce7',
+                    color: '#166534',
                   }}
                 >
-                  Free Trial
+                  Free Demo
                 </span>
               </div>
-            </Tilt3DCard>
-
-            <div className="sh-float-inset-card">
-              <img src={smilingStudentPhoto} alt="Smiling Speak Hub student with study books" />
-            </div>
-
-            <div className="sh-float-pill-bottom">
-              Every Saturday Fun Games &amp; Debates
             </div>
           </div>
         </div>
       </section>
 
-      {/* HORIZONTAL SCROLL-DRIVEN 4-STEP JOURNEY TO SPEAK HUB ACADEMY */}
-      <section id="journey" ref={journeyRef} className="sh-journey-scroll-zone">
-        <div className="sh-journey-sticky">
-          <div className="sh-container" style={{ width: '100%' }}>
-            <div className="sh-journey-header">
-              <div>
-                <span className="sh-eyebrow">STEP-BY-STEP LEARNING PATH</span>
-                <h2 className="sh-section-title" style={{ marginBottom: '4px' }}>
-                  Your Journey at Speak Hub Academy
-                </h2>
-                <p style={{ color: '#475569', fontSize: '0.95rem' }}>
-                  Scroll smoothly or click any step to watch your learner walk into Speak Hub Academy and graduate fluent in English.
-                </p>
-              </div>
+      {/* YOUR JOURNEY AT SPEAK HUB ACADEMY: 4 STEP CARDS AT TOP + BIG GIRL/BOY WALKING BELOW */}
+      <section id="journey" ref={journeyRef} className="sh-journey-section">
+        <div className="sh-container">
+          <div className="sh-journey-top-bar">
+            <div>
+              <span className="sh-eyebrow">HOW IT WORKS</span>
+              <h2 className="sh-section-title" style={{ marginBottom: '4px' }}>
+                Your Journey at Speak Hub Academy
+              </h2>
+              <p style={{ color: '#4b5563', fontSize: '0.96rem' }}>
+                Follow these 4 simple steps — click any step card below to see your progress from Day 1 to Graduation.
+              </p>
+            </div>
 
-              <div className="sh-gender-switch" role="group" aria-label="Choose learner character">
+            <div className="sh-gender-switch" role="group" aria-label="Choose learner character">
+              <button
+                type="button"
+                className={`sh-gender-btn ${learnerGender === 'girl' ? 'active-girl' : ''}`}
+                onClick={() => setLearnerGender('girl')}
+              >
+                👧 Girl Student
+              </button>
+              <button
+                type="button"
+                className={`sh-gender-btn ${learnerGender === 'boy' ? 'active-boy' : ''}`}
+                onClick={() => setLearnerGender('boy')}
+              >
+                👦 Boy Student
+              </button>
+            </div>
+          </div>
+
+          {/* 4 STEP CARDS AT THE TOP */}
+          <div className="sh-journey-steps-row">
+            {JOURNEY_STEPS.map((item, idx) => {
+              const isActive = idx === activeStepIdx;
+              return (
                 <button
+                  key={item.step}
                   type="button"
-                  className={`sh-gender-btn ${learnerGender === 'boy' ? 'active-boy' : ''}`}
-                  onClick={() => setLearnerGender('boy')}
+                  onClick={() => handleSelectJourneyStep(idx)}
+                  className={`sh-journey-step-card ${isActive ? 'is-active' : ''}`}
                 >
-                  👦 Boy Learner
+                  <div className="sh-step-num" style={{ backgroundColor: item.color }}>
+                    <span>Step {item.step}</span>
+                  </div>
+                  <div style={{ fontWeight: 800, fontSize: '1rem', color: '#111827', marginBottom: '5px' }}>
+                    {item.title}
+                  </div>
+                  <div style={{ fontSize: '0.82rem', lineHeight: 1.5, color: '#4b5563' }}>
+                    {item.desc}
+                  </div>
                 </button>
-                <button
-                  type="button"
-                  className={`sh-gender-btn ${learnerGender === 'girl' ? 'active-girl' : ''}`}
-                  onClick={() => setLearnerGender('girl')}
-                >
-                  👧 Girl Learner
-                </button>
-              </div>
+              );
+            })}
+          </div>
+
+          <div className="sh-journey-progress-bar-wrap">
+            <div
+              className="sh-journey-progress-bar-fill"
+              style={{ width: `${((activeStepIdx + 1) / 4) * 100}%` }}
+            />
+          </div>
+
+          {/* BIG ANIMATED GIRL/BOY WALKING TO SPEAK HUB ACADEMY & GRADUATING */}
+          <div className="sh-journey-stage-box">
+            <div className="sh-journey-stage-caption">
+              {activeStepIdx === 3
+                ? '🎓 Step 4: Graduated at Speak Hub Academy — Master in English!'
+                : `Step ${activeStepIdx + 1} of 4: ${JOURNEY_STEPS[activeStepIdx].title}`}
             </div>
 
-            <div className="sh-journey-stage-box">
-              <div className="sh-journey-stage-badge">
-                {activeStepIdx === 3
-                  ? '🎓 Graduated at Speak Hub Academy — Master in English!'
-                  : `Step ${activeStepIdx + 1} of 4: ${JOURNEY_STEPS[activeStepIdx].title}`}
-              </div>
-              <StudentJourney3D progress={journeyProgress} gender={learnerGender} />
-            </div>
+            <StudentJourney3D activeStep={activeStepIdx} gender={learnerGender} />
 
-            <div className="sh-journey-progress-bar-wrap">
-              <div
-                className="sh-journey-progress-bar-fill"
-                style={{ width: `${Math.max(12, (journeyProgress / 3) * 100)}%` }}
-              />
-            </div>
-
-            <div className="sh-journey-steps-row">
-              {JOURNEY_STEPS.map((item, idx) => {
-                const isActive = idx === activeStepIdx;
-                const isPassed = idx < activeStepIdx;
-                return (
-                  <button
-                    key={item.step}
-                    type="button"
-                    onClick={() => handleSelectJourneyStep(idx)}
-                    className={`sh-journey-step-card ${isActive ? 'is-active' : ''} ${
-                      isPassed ? 'is-passed' : ''
-                    }`}
-                  >
-                    <div
-                      className="sh-step-num"
-                      style={{ backgroundColor: item.color }}
-                    >
-                      {item.step}
-                    </div>
-                    <div style={{ fontWeight: 800, fontSize: '0.98rem', color: '#0f172a', marginBottom: '4px' }}>
-                      {item.title}
-                    </div>
-                    <div style={{ fontSize: '0.8rem', lineHeight: 1.5, color: '#64748b' }}>
-                      {item.desc}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+            <button
+              type="button"
+              className="sh-journey-next-btn"
+              onClick={() => handleSelectJourneyStep((activeStepIdx + 1) % 4)}
+            >
+              {activeStepIdx === 3 ? 'Replay Step 1 →' : `Next: Step ${activeStepIdx + 2} →`}
+            </button>
           </div>
         </div>
       </section>
 
-      {/* SECTION 2: ABOUT & FOUNDER QUOTE + CIRCULAR STUDENT SHOWCASE */}
+      {/* ABOUT & FOUNDER SECTION */}
       <section id="about" className="sh-section">
         <div className="sh-container sh-about-grid">
           <div>
             <span className="sh-eyebrow">ABOUT SPEAK HUB ACADEMY</span>
             <h2 className="sh-section-title">Your Kids &amp; Career Are Our Future</h2>
-            <p style={{ color: '#475569', lineHeight: 1.7, marginBottom: '12px' }}>
+            <p style={{ color: '#4b5563', lineHeight: 1.7, marginBottom: '12px' }}>
               Whether you are a young child learning to read Phonics, a school student building
               stage courage, a homemaker, or a professional preparing for corporate interviews — our
-              step-by-step practical method ensures every learner receives personal attention.
+              practical teaching method gives every learner personal attention.
             </p>
 
             <div className="sh-quote-box">
@@ -735,13 +710,13 @@ export const LandingPage: React.FC = () => {
                 <span
                   key={member}
                   style={{
-                    fontSize: '0.78rem',
-                    fontWeight: 700,
+                    fontSize: '0.8rem',
+                    fontWeight: 600,
                     padding: '6px 12px',
                     borderRadius: '999px',
-                    background: '#f1f5f9',
-                    color: '#1e293b',
-                    border: '1px solid #e2e8f0',
+                    background: '#f3f4f6',
+                    color: '#1f2937',
+                    border: '1px solid #e5e7eb',
                   }}
                 >
                   {member}
@@ -760,128 +735,103 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div className="sh-circle-showcase">
-            <div className="sh-circle-badge sh-circle-badge-top">100% Practical Speaking</div>
-            <div className="sh-circle-badge sh-circle-badge-bottom">Saturday Activity Club</div>
-
-            <Tilt3DCard maxTilt={10} className="sh-circle-photo-wrap">
+            <div className="sh-circle-photo-wrap">
               <img
-                src={indianStudentsPhoto}
-                alt="Confident Indian school students smiling on campus"
+                src={indianGirlsWalk}
+                alt="Confident Indian school students smiling together"
               />
-            </Tilt3DCard>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 3: HAPPY STUDENTS PHOTO BANNER + COLOR-BLOCKED COURSES */}
+      {/* INDIAN STUDENTS PHOTO BANNER + COLOR-BLOCKED COURSES */}
       <section id="courses" className="sh-section sh-courses-section">
         <div className="sh-container">
-          <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto' }}>
-            <span className="sh-eyebrow">OUR 5 SPECIALIZED PROGRAMS</span>
+          <div style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto' }}>
+            <span className="sh-eyebrow">OUR COURSES</span>
             <h2 className="sh-section-title">
               Courses Designed for Every Age &amp; Goal
             </h2>
-            <p style={{ color: '#64748b', fontSize: '0.98rem' }}>
+            <p style={{ color: '#4b5563', fontSize: '0.98rem' }}>
               From kids learning Phonics &amp; Abacus to adults mastering fluent Spoken English &amp;
               corporate interviews.
             </p>
           </div>
 
-          {/* Smiling Students Photo Banner right above Course Cards */}
           <div className="sh-students-strip">
-            <Tilt3DCard maxTilt={6} className="sh-strip-photo-card">
-              <img src={handsRaisedPhoto} alt="Students raising hands eagerly in class" />
-              <div className="sh-strip-caption">Active Classroom Participation</div>
-            </Tilt3DCard>
-            <Tilt3DCard maxTilt={6} className="sh-strip-photo-card">
-              <img src={readingClassPhoto} alt="Young learners reading Phonics stories with teacher" />
-              <div className="sh-strip-caption">Phonics &amp; Reading Fluency</div>
-            </Tilt3DCard>
-            <Tilt3DCard maxTilt={6} className="sh-strip-photo-card">
-              <img src={classroomPhoto} alt="Happy students smiling together at classroom desks" />
-              <div className="sh-strip-caption">Joyful Saturday Activity Batches</div>
-            </Tilt3DCard>
+            <div className="sh-strip-photo-card">
+              <img src={indianGirlsClass} alt="Indian schoolgirls studying in classroom" />
+              <div className="sh-strip-caption">Friendly Classroom Batches</div>
+            </div>
+            <div className="sh-strip-photo-card">
+              <img src={indianBoySmile} alt="Smiling Indian schoolboy at desk" />
+              <div className="sh-strip-caption">Phonics, Abacus &amp; Junior Spoken</div>
+            </div>
+            <div className="sh-strip-photo-card">
+              <img src={indianClassroomSlates} alt="Indian students practicing with slates and notebooks" />
+              <div className="sh-strip-caption">Daily Practice &amp; Personal Attention</div>
+            </div>
           </div>
 
           <div className="sh-courses-grid">
-            {courses.map((course, idx) => (
+            {courses.map((course) => (
               <div
                 key={course.slug}
-                onMouseEnter={() => setActiveCourseIdx(idx)}
-                style={{ display: 'flex' }}
+                className="sh-course-card"
+                style={{ background: course.cardGradient }}
               >
-                <Tilt3DCard
-                  maxTilt={10}
-                  className="sh-course-card"
-                  style={{ background: course.cardGradient, width: '100%' }}
-                >
-                  <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div className="sh-course-icon-circle">{getCourseIcon(course.iconKey)}</div>
-                      <span
-                        style={{
-                          fontSize: '0.7rem',
-                          fontWeight: 800,
-                          padding: '4px 10px',
-                          borderRadius: '999px',
-                          background: 'rgba(255,255,255,0.22)',
-                          border: '1px solid rgba(255,255,255,0.35)',
-                        }}
-                      >
-                        {course.ageGroup}
-                      </span>
-                    </div>
-
-                    <h3 className="sh-course-title">{course.shortTitle}</h3>
-                    <div
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div className="sh-course-icon-circle">{getCourseIcon(course.iconKey)}</div>
+                    <span
                       style={{
-                        fontSize: '0.78rem',
+                        fontSize: '0.7rem',
                         fontWeight: 700,
-                        opacity: 0.9,
-                        marginBottom: '10px',
+                        padding: '4px 10px',
+                        borderRadius: '999px',
+                        background: 'rgba(255,255,255,0.2)',
                       }}
                     >
-                      {course.courseName}
-                    </div>
-                    <p className="sh-course-desc">{course.tagline}</p>
-
-                    <ul className="sh-course-highlights">
-                      {course.highlights.slice(0, 3).map((hl) => (
-                        <li key={hl}>
-                          <CheckCircle2 size={13} style={{ flexShrink: 0, marginTop: '2px' }} />
-                          <span>{hl}</span>
-                        </li>
-                      ))}
-                    </ul>
+                      {course.ageGroup}
+                    </span>
                   </div>
 
-                  <div className="sh-course-footer">
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        fontSize: '0.78rem',
-                        fontWeight: 700,
-                      }}
-                    >
-                      <span>{course.duration}</span>
-                      <span>{course.modeLabel}</span>
-                    </div>
-                    <button
-                      type="button"
-                      className="sh-course-cta-btn"
-                      onClick={() => handleBookCourse(course)}
-                    >
-                      <span>Book Free Demo</span>
-                      <ChevronRight size={15} />
-                    </button>
+                  <h3 className="sh-course-title">{course.shortTitle}</h3>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, opacity: 0.92, marginBottom: '10px' }}>
+                    {course.courseName}
                   </div>
-                </Tilt3DCard>
+                  <p className="sh-course-desc">{course.tagline}</p>
+
+                  <ul className="sh-course-highlights">
+                    {course.highlights.slice(0, 3).map((hl) => (
+                      <li key={hl}>
+                        <CheckCircle2 size={13} style={{ flexShrink: 0, marginTop: '2px' }} />
+                        <span>{hl}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="sh-course-footer">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', fontWeight: 700 }}>
+                    <span>{course.duration}</span>
+                    <span>{course.modeLabel}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="sh-course-cta-btn"
+                    onClick={() => handleBookCourse(course)}
+                  >
+                    <span>Book Free Demo</span>
+                    <ChevronRight size={15} />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
 
-          <div style={{ textAlign: 'center', marginTop: '34px' }}>
+          <div style={{ textAlign: 'center', marginTop: '32px' }}>
             <button
               type="button"
               className="sh-btn-red"
@@ -897,14 +847,14 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* SECTION 4: TESTIMONIALS ("What Parents & Students Say") + GIVE FEEDBACK */}
+      {/* TESTIMONIALS ("What Parents & Students Say") + GIVE FEEDBACK */}
       <section id="testimonials" className="sh-section sh-testimonials-section">
         <div className="sh-container">
-          <div style={{ textAlign: 'center', maxWidth: '780px', margin: '0 auto 24px' }}>
+          <div style={{ textAlign: 'center', maxWidth: '760px', margin: '0 auto 24px' }}>
             <span className="sh-eyebrow">TESTIMONIALS</span>
             <h2 className="sh-section-title">What Parents &amp; Students Say</h2>
-            <p style={{ color: '#475569', fontSize: '0.96rem', marginBottom: '16px' }}>
-              Verified stories from learners and parents across Pune &amp; online batches.{' '}
+            <p style={{ color: '#4b5563', fontSize: '0.96rem', marginBottom: '16px' }}>
+              Honest feedback from learners and parents across Pune &amp; online batches.{' '}
               <a
                 href={ACADEMY_INFO.googleReviewsUrl}
                 target="_blank"
@@ -933,7 +883,7 @@ export const LandingPage: React.FC = () => {
                   color: '#166534',
                   border: '1px solid #86efac',
                   padding: '12px 16px',
-                  borderRadius: '14px',
+                  borderRadius: '12px',
                   fontSize: '0.88rem',
                   fontWeight: 700,
                   marginBottom: '16px',
@@ -945,22 +895,21 @@ export const LandingPage: React.FC = () => {
           </div>
 
           {showFeedbackForm && (
-            <Tilt3DCard
-              maxTilt={3}
+            <div
               style={{
-                maxWidth: '720px',
-                margin: '0 auto 32px',
+                maxWidth: '700px',
+                margin: '0 auto 30px',
                 background: '#ffffff',
-                borderRadius: '24px',
-                padding: '26px',
-                border: '2px solid #fecdd3',
-                boxShadow: '0 24px 48px rgba(225, 29, 72, 0.12)',
+                borderRadius: '18px',
+                padding: '24px',
+                border: '1px solid #fecdd3',
+                boxShadow: '0 12px 28px rgba(15, 23, 42, 0.08)',
               }}
             >
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 800, marginBottom: '6px' }}>
+              <h3 style={{ fontSize: '1.18rem', fontWeight: 800, marginBottom: '6px' }}>
                 Share Your Speak Hub Academy Experience
               </h3>
-              <p style={{ fontSize: '0.85rem', color: '#64748b', marginBottom: '16px' }}>
+              <p style={{ fontSize: '0.85rem', color: '#6b7280', marginBottom: '16px' }}>
                 Your testimonial helps parents and students choose the right course.
               </p>
 
@@ -1041,15 +990,15 @@ export const LandingPage: React.FC = () => {
                         onClick={() => setFbRating(star)}
                         style={{
                           padding: '6px 10px',
-                          borderRadius: '10px',
-                          background: star <= fbRating ? '#fef3c7' : '#f1f5f9',
-                          border: star <= fbRating ? '1px solid #f59e0b' : '1px solid #e2e8f0',
+                          borderRadius: '8px',
+                          background: star <= fbRating ? '#fef3c7' : '#f3f4f6',
+                          border: star <= fbRating ? '1px solid #f59e0b' : '1px solid #e5e7eb',
                         }}
                       >
                         <Star
                           size={18}
                           fill={star <= fbRating ? '#f59e0b' : 'none'}
-                          color={star <= fbRating ? '#f59e0b' : '#94a3b8'}
+                          color={star <= fbRating ? '#f59e0b' : '#9ca3af'}
                         />
                       </button>
                     ))}
@@ -1084,7 +1033,7 @@ export const LandingPage: React.FC = () => {
                   </button>
                 </div>
               </form>
-            </Tilt3DCard>
+            </div>
           )}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', alignItems: 'center' }}>
@@ -1112,7 +1061,7 @@ export const LandingPage: React.FC = () => {
                   left: '14px',
                   top: '50%',
                   transform: 'translateY(-50%)',
-                  color: '#94a3b8',
+                  color: '#9ca3af',
                 }}
               />
               <input
@@ -1131,7 +1080,7 @@ export const LandingPage: React.FC = () => {
 
           <div className="sh-reviews-grid">
             {displayedTestimonials.map((rev) => (
-              <Tilt3DCard key={rev.id} maxTilt={5} className="sh-review-card">
+              <div key={rev.id} className="sh-review-card">
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '10px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -1140,10 +1089,7 @@ export const LandingPage: React.FC = () => {
                           width: '38px',
                           height: '38px',
                           borderRadius: '50%',
-                          background:
-                            rev.source === 'website_feedback'
-                              ? 'linear-gradient(135deg, #57b847, #2e7d32)'
-                              : 'linear-gradient(135deg, #e11d48, #4f46e5)',
+                          background: rev.source === 'website_feedback' ? '#48a942' : '#e11d48',
                           color: '#ffffff',
                           display: 'flex',
                           alignItems: 'center',
@@ -1156,10 +1102,10 @@ export const LandingPage: React.FC = () => {
                         {rev.reviewerName.charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#0f172a' }}>
+                        <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#111827' }}>
                           {rev.reviewerName}
                         </div>
-                        <div style={{ fontSize: '0.73rem', color: '#64748b' }}>
+                        <div style={{ fontSize: '0.73rem', color: '#6b7280' }}>
                           {rev.badge || 'Learner'} • {rev.timeAgo}
                         </div>
                       </div>
@@ -1186,7 +1132,7 @@ export const LandingPage: React.FC = () => {
                     ))}
                   </div>
 
-                  <p style={{ fontSize: '0.88rem', lineHeight: 1.6, color: '#334155' }}>
+                  <p style={{ fontSize: '0.88rem', lineHeight: 1.6, color: '#374151' }}>
                     “{rev.comment}”
                   </p>
 
@@ -1195,10 +1141,10 @@ export const LandingPage: React.FC = () => {
                       style={{
                         marginTop: '8px',
                         fontSize: '0.8rem',
-                        color: '#64748b',
-                        background: '#f8fafc',
+                        color: '#4b5563',
+                        background: '#ffffff',
                         padding: '8px 10px',
-                        borderRadius: '10px',
+                        borderRadius: '8px',
                         borderLeft: '3px solid #2e86de',
                       }}
                     >
@@ -1211,17 +1157,17 @@ export const LandingPage: React.FC = () => {
                   <div
                     style={{
                       fontSize: '0.76rem',
-                      color: '#475569',
+                      color: '#4b5563',
                       background: '#fff1f2',
                       padding: '8px 10px',
-                      borderRadius: '10px',
+                      borderRadius: '8px',
                     }}
                   >
                     <strong style={{ color: '#be123c' }}>Speak Hub Academy:</strong> {rev.ownerReply}
                   </div>
                 )}
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.74rem', color: '#94a3b8' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.74rem', color: '#9ca3af' }}>
                   <span>{rev.source === 'website_feedback' ? 'Live Website Testimonial' : 'Verified Parent / Student'}</span>
                   {rev.likes ? (
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#e11d48', fontWeight: 700 }}>
@@ -1233,7 +1179,7 @@ export const LandingPage: React.FC = () => {
                     </span>
                   )}
                 </div>
-              </Tilt3DCard>
+              </div>
             ))}
           </div>
 
@@ -1252,20 +1198,20 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* SECTION 5: GREEN FULL-WIDTH BANNER WITH CLASSROOM PHOTO BACKGROUND */}
+      {/* GREEN FULL-WIDTH BANNER WITH INDIAN CLASSROOM PHOTO BACKGROUND */}
       <section className="sh-green-banner">
         <div
           className="sh-green-bg-photo"
-          style={{ backgroundImage: `url(${classroomPhoto})` }}
+          style={{ backgroundImage: `url(${indianGirlsClass})` }}
         />
         <div className="sh-green-bg-overlay" />
-        <div className="sh-container" style={{ maxWidth: '820px', position: 'relative', zIndex: 2 }}>
+        <div className="sh-container" style={{ maxWidth: '800px', position: 'relative', zIndex: 2 }}>
           <span
             style={{
               display: 'inline-block',
               fontSize: '0.76rem',
-              fontWeight: 800,
-              letterSpacing: '0.12em',
+              fontWeight: 700,
+              letterSpacing: '0.08em',
               textTransform: 'uppercase',
               background: 'rgba(255,255,255,0.2)',
               padding: '6px 14px',
@@ -1275,7 +1221,7 @@ export const LandingPage: React.FC = () => {
           >
             ONLINE &amp; OFFLINE BATCHES IN WARJE, PUNE
           </span>
-          <h2 style={{ fontSize: 'clamp(1.9rem, 3.4vw, 2.7rem)', fontWeight: 900, marginBottom: '14px' }}>
+          <h2 style={{ fontSize: 'clamp(1.85rem, 3.2vw, 2.55rem)', fontWeight: 800, marginBottom: '14px' }}>
             Your Kids &amp; Career Are Our Future
           </h2>
           <p style={{ fontSize: '1.02rem', lineHeight: 1.65, opacity: 0.96, marginBottom: '24px' }}>
@@ -1290,10 +1236,9 @@ export const LandingPage: React.FC = () => {
               padding: '13px 28px',
               borderRadius: '999px',
               background: '#f5b82e',
-              color: '#0f172a',
+              color: '#111827',
               fontWeight: 800,
               fontSize: '0.95rem',
-              boxShadow: '0 12px 28px rgba(0,0,0,0.2)',
             }}
           >
             Reserve Your Free Demo Seat →
@@ -1301,54 +1246,54 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* SECTION 6: COLORFUL STUDENT MOSAIC GRID + YOUTUBE MASTERCLASSES */}
+      {/* SIMPLE CLASSROOM & YOUTUBE HIGHLIGHTS */}
       <section className="sh-section">
         <div className="sh-container">
           <div className="sh-bento-grid">
-            <Tilt3DCard maxTilt={6} className="sh-bento-card sh-bento-yellow">
+            <div className="sh-bento-card sh-bento-yellow">
               <div>
-                <Users size={30} style={{ marginBottom: '12px' }} />
-                <h3 style={{ fontSize: '1.4rem', fontWeight: 900, marginBottom: '10px' }}>
+                <Users size={28} style={{ marginBottom: '12px' }} />
+                <h3 style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: '10px' }}>
                   Training is Everything
                 </h3>
                 <p style={{ fontSize: '0.92rem', lineHeight: 1.6 }}>
                   Every Saturday activity games, quizzes, debates, group discussions, and 20-minute
-                  live speaking practice make English effortless and joyful.
+                  live speaking practice make English natural and fun.
                 </p>
               </div>
-              <div style={{ marginTop: '18px', fontWeight: 800, fontSize: '0.84rem' }}>
+              <div style={{ marginTop: '18px', fontWeight: 700, fontSize: '0.84rem' }}>
                 Weekly Saturday Activity Club
               </div>
-            </Tilt3DCard>
+            </div>
 
-            <Tilt3DCard maxTilt={6} className="sh-bento-card sh-bento-photo-card">
-              <img src={classroomPhoto} alt="Happy students smiling in Speak Hub classroom" />
-            </Tilt3DCard>
+            <div className="sh-bento-card sh-bento-photo-card">
+              <img src={indianBoySmile} alt="Smiling Indian student in Speak Hub Academy class" />
+            </div>
 
-            <Tilt3DCard maxTilt={6} className="sh-bento-card sh-bento-blue">
+            <div className="sh-bento-card sh-bento-blue">
               <div>
-                <BookOpen size={30} style={{ marginBottom: '12px' }} />
-                <h3 style={{ fontSize: '1.4rem', fontWeight: 900, marginBottom: '10px' }}>
+                <BookOpen size={28} style={{ marginBottom: '12px' }} />
+                <h3 style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: '10px' }}>
                   Education is the Key to Success
                 </h3>
                 <p style={{ fontSize: '0.92rem', lineHeight: 1.6, opacity: 0.95 }}>
-                  Easy bilingual Marathi + English worksheets so even complete beginners understand
-                  grammar &amp; tenses within a week.
+                  Easy Marathi + English notes so even complete beginners start speaking sentences
+                  within their very first week.
                 </p>
               </div>
-              <div style={{ marginTop: '18px', fontWeight: 800, fontSize: '0.84rem' }}>
+              <div style={{ marginTop: '18px', fontWeight: 700, fontSize: '0.84rem' }}>
                 Personal 1-on-1 Guidance
               </div>
-            </Tilt3DCard>
+            </div>
 
-            <Tilt3DCard maxTilt={5} className="sh-bento-card sh-bento-red">
+            <div className="sh-bento-card sh-bento-red">
               <div>
-                <PlayCircle size={30} style={{ marginBottom: '12px' }} />
-                <h3 style={{ fontSize: '1.45rem', fontWeight: 900, marginBottom: '10px' }}>
+                <PlayCircle size={28} style={{ marginBottom: '12px' }} />
+                <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '10px' }}>
                   Personal Assessment &amp; YouTube Masterclasses
                 </h3>
                 <p style={{ fontSize: '0.92rem', lineHeight: 1.6, opacity: 0.95, marginBottom: '16px' }}>
-                  Regular oral &amp; written exams, pronunciation coaching, and free sample video
+                  Regular oral &amp; written tests, pronunciation guidance, and free sample video
                   lessons on <strong>{ACADEMY_INFO.youtubeHandle}</strong>.
                 </p>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '10px' }}>
@@ -1361,11 +1306,11 @@ export const LandingPage: React.FC = () => {
                       style={{
                         background: 'rgba(255,255,255,0.16)',
                         border: '1px solid rgba(255,255,255,0.28)',
-                        borderRadius: '12px',
+                        borderRadius: '10px',
                         padding: '10px 12px',
                         color: '#ffffff',
                         fontSize: '0.8rem',
-                        fontWeight: 700,
+                        fontWeight: 600,
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px',
@@ -1379,26 +1324,26 @@ export const LandingPage: React.FC = () => {
                   ))}
                 </div>
               </div>
-            </Tilt3DCard>
+            </div>
 
-            <Tilt3DCard maxTilt={6} className="sh-bento-card sh-bento-photo-card">
-              <img src={readingClassPhoto} alt="Students reading English books in class" />
-            </Tilt3DCard>
+            <div className="sh-bento-card sh-bento-photo-card">
+              <img src={indianStudentsSmiling} alt="Happy Indian students smiling together" />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 7: GOLD SIGN UP / BOOK DEMO & CONTACT US (Configured with Firebase) */}
+      {/* GOLD SIGN UP / BOOK DEMO & CONTACT US (Configured with Firebase) */}
       <section id="contact-demo" className="sh-demo-section">
         <div className="sh-demo-grid">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
             <div>
               <span
                 style={{
                   display: 'inline-block',
-                  fontSize: '0.76rem',
+                  fontSize: '0.78rem',
                   fontWeight: 800,
-                  letterSpacing: '0.1em',
+                  letterSpacing: '0.08em',
                   textTransform: 'uppercase',
                   color: '#9f1239',
                   marginBottom: '6px',
@@ -1406,24 +1351,24 @@ export const LandingPage: React.FC = () => {
               >
                 SIGN UP FOR A CLASS
               </span>
-              <h2 style={{ fontSize: '2.1rem', fontWeight: 900, lineHeight: 1.15, marginBottom: '10px' }}>
+              <h2 style={{ fontSize: '2.05rem', fontWeight: 800, lineHeight: 1.15, marginBottom: '10px' }}>
                 Book a Free Demo or Contact Us
               </h2>
-              <p style={{ fontSize: '0.95rem', lineHeight: 1.6, color: '#1e293b' }}>
-                Pick your preferred demo date and slot below. All inquiries go straight to our
-                counseling team for quick confirmation!
+              <p style={{ fontSize: '0.95rem', lineHeight: 1.6, color: '#1f2937' }}>
+                Pick your preferred demo date and slot below. Our team will confirm your seat
+                quickly over phone or WhatsApp.
               </p>
             </div>
 
-            <Tilt3DCard maxTilt={4} className="sh-calendar-card">
+            <div className="sh-calendar-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                <strong style={{ fontSize: '1rem', color: '#0f172a' }}>{monthLabel}</strong>
+                <strong style={{ fontSize: '1rem', color: '#111827' }}>{monthLabel}</strong>
                 <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#e11d48' }}>
                   Select Demo Date
                 </span>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '6px', textAlign: 'center', fontSize: '0.72rem', fontWeight: 700, color: '#94a3b8' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '6px', textAlign: 'center', fontSize: '0.72rem', fontWeight: 700, color: '#9ca3af' }}>
                 <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
               </div>
 
@@ -1440,8 +1385,8 @@ export const LandingPage: React.FC = () => {
                 ))}
               </div>
 
-              <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px solid #e2e8f0' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 800, marginBottom: '10px', color: '#334155' }}>
+              <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px solid #e5e7eb' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, marginBottom: '10px', color: '#374151' }}>
                   <Clock size={14} color="#e11d48" />
                   <span>Available Demo Time Slots:</span>
                 </div>
@@ -1458,26 +1403,26 @@ export const LandingPage: React.FC = () => {
                   ))}
                 </div>
               </div>
-            </Tilt3DCard>
+            </div>
 
             <div
               style={{
-                background: 'rgba(255,255,255,0.94)',
-                borderRadius: '20px',
+                background: '#ffffff',
+                borderRadius: '18px',
                 padding: '16px',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '16px',
-                boxShadow: '0 14px 30px rgba(15,23,42,0.1)',
+                boxShadow: '0 10px 24px rgba(15,23,42,0.09)',
               }}
             >
               <img
-                src={smilingStudentPhoto}
-                alt="Happy Speak Hub Academy student"
+                src={indianGirlsWalk}
+                alt="Happy Indian students at Speak Hub Academy"
                 style={{
                   width: '84px',
                   height: '84px',
-                  borderRadius: '16px',
+                  borderRadius: '14px',
                   objectFit: 'cover',
                   flexShrink: 0,
                 }}
@@ -1485,19 +1430,19 @@ export const LandingPage: React.FC = () => {
               <div style={{ display: 'grid', gap: '6px' }}>
                 <a
                   href={`tel:+${ACADEMY_INFO.phoneRaw}`}
-                  style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 800, fontSize: '0.92rem', color: '#0f172a' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, fontSize: '0.92rem', color: '#111827' }}
                 >
                   <Phone size={15} color="#e11d48" />
                   <span>{ACADEMY_INFO.phone}</span>
                 </a>
                 <a
                   href={`mailto:${ACADEMY_INFO.email}`}
-                  style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, fontSize: '0.86rem', color: '#0f172a' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, fontSize: '0.86rem', color: '#111827' }}
                 >
                   <Mail size={15} color="#2e86de" />
                   <span>{ACADEMY_INFO.email}</span>
                 </a>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, fontSize: '0.82rem', color: '#475569' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, fontSize: '0.82rem', color: '#4b5563' }}>
                   <MapPin size={15} color="#48a942" />
                   <span>{ACADEMY_INFO.location}</span>
                 </div>
@@ -1511,9 +1456,9 @@ export const LandingPage: React.FC = () => {
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr',
                 gap: '8px',
-                background: '#f1f5f9',
+                background: '#f3f4f6',
                 padding: '6px',
-                borderRadius: '14px',
+                borderRadius: '12px',
                 marginBottom: '20px',
               }}
             >
@@ -1522,12 +1467,11 @@ export const LandingPage: React.FC = () => {
                 onClick={() => setInquiryModeTab('demo')}
                 style={{
                   padding: '10px 12px',
-                  borderRadius: '10px',
-                  fontWeight: 800,
+                  borderRadius: '9px',
+                  fontWeight: 700,
                   fontSize: '0.88rem',
                   background: inquiryModeTab === 'demo' ? '#e11d48' : 'transparent',
-                  color: inquiryModeTab === 'demo' ? '#ffffff' : '#475569',
-                  transition: 'all 0.2s ease',
+                  color: inquiryModeTab === 'demo' ? '#ffffff' : '#4b5563',
                 }}
               >
                 Book Free Demo
@@ -1537,12 +1481,11 @@ export const LandingPage: React.FC = () => {
                 onClick={() => setInquiryModeTab('contact')}
                 style={{
                   padding: '10px 12px',
-                  borderRadius: '10px',
-                  fontWeight: 800,
+                  borderRadius: '9px',
+                  fontWeight: 700,
                   fontSize: '0.88rem',
                   background: inquiryModeTab === 'contact' ? '#1e1b4b' : 'transparent',
-                  color: inquiryModeTab === 'contact' ? '#ffffff' : '#475569',
-                  transition: 'all 0.2s ease',
+                  color: inquiryModeTab === 'contact' ? '#ffffff' : '#4b5563',
                 }}
               >
                 Contact Us / Inquiry
@@ -1556,7 +1499,7 @@ export const LandingPage: React.FC = () => {
                   border: '1px solid #86efac',
                   color: '#166534',
                   padding: '12px 14px',
-                  borderRadius: '12px',
+                  borderRadius: '10px',
                   fontSize: '0.86rem',
                   fontWeight: 700,
                   marginBottom: '16px',
@@ -1573,7 +1516,7 @@ export const LandingPage: React.FC = () => {
                   border: '1px solid #fecaca',
                   color: '#b91c1c',
                   padding: '12px 14px',
-                  borderRadius: '12px',
+                  borderRadius: '10px',
                   fontSize: '0.86rem',
                   fontWeight: 700,
                   marginBottom: '16px',
@@ -1670,19 +1613,19 @@ export const LandingPage: React.FC = () => {
                     onClick={() => setPreferredLearningMode('offline')}
                     style={{
                       padding: '10px 12px',
-                      borderRadius: '12px',
+                      borderRadius: '10px',
                       fontWeight: 700,
                       fontSize: '0.84rem',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '6px',
-                      background: preferredLearningMode === 'offline' ? '#fffbeb' : '#f8fafc',
+                      background: preferredLearningMode === 'offline' ? '#fffbeb' : '#f9fafb',
                       border:
                         preferredLearningMode === 'offline'
                           ? '2px solid #d97706'
-                          : '1px solid #cbd5e1',
-                      color: preferredLearningMode === 'offline' ? '#b45309' : '#475569',
+                          : '1px solid #d1d5db',
+                      color: preferredLearningMode === 'offline' ? '#b45309' : '#4b5563',
                     }}
                   >
                     <Building2 size={15} />
@@ -1693,19 +1636,19 @@ export const LandingPage: React.FC = () => {
                     onClick={() => setPreferredLearningMode('online')}
                     style={{
                       padding: '10px 12px',
-                      borderRadius: '12px',
+                      borderRadius: '10px',
                       fontWeight: 700,
                       fontSize: '0.84rem',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '6px',
-                      background: preferredLearningMode === 'online' ? '#eff6ff' : '#f8fafc',
+                      background: preferredLearningMode === 'online' ? '#eff6ff' : '#f9fafb',
                       border:
                         preferredLearningMode === 'online'
                           ? '2px solid #2563eb'
-                          : '1px solid #cbd5e1',
-                      color: preferredLearningMode === 'online' ? '#1d4ed8' : '#475569',
+                          : '1px solid #d1d5db',
+                      color: preferredLearningMode === 'online' ? '#1d4ed8' : '#4b5563',
                     }}
                   >
                     <Globe size={15} />
@@ -1751,7 +1694,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* PROPER MULTI-COLUMN ACADEMY FOOTER (NO PUBLIC ADMIN/LOGIN LINKS) */}
+      {/* PROPER MULTI-COLUMN ACADEMY FOOTER */}
       <footer className="sh-footer">
         <div className="sh-footer-grid">
           <div>
@@ -1762,7 +1705,7 @@ export const LandingPage: React.FC = () => {
                 style={{ width: '44px', height: '44px', borderRadius: '10px', background: '#fff', padding: '3px', objectFit: 'contain' }}
               />
               <div>
-                <div style={{ fontWeight: 900, fontSize: '1.1rem', color: '#ffffff' }}>
+                <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#ffffff' }}>
                   {ACADEMY_INFO.name}
                 </div>
                 <div style={{ fontSize: '0.78rem', color: '#fbbf24', fontWeight: 700 }}>
@@ -1770,13 +1713,13 @@ export const LandingPage: React.FC = () => {
                 </div>
               </div>
             </div>
-            <p style={{ fontSize: '0.86rem', lineHeight: 1.65, color: '#94a3b8', marginBottom: '14px' }}>
-              Empowering students, kids, and professionals across Pune &amp; online to overcome
-              hesitation and speak English with fluency and confidence.
+            <p style={{ fontSize: '0.86rem', lineHeight: 1.65, color: '#9ca3af', marginBottom: '14px' }}>
+              Helping students, school children, homemakers, and professionals across Pune &amp;
+              online overcome hesitation and speak English with confidence.
             </p>
-            <div style={{ fontSize: '0.82rem', color: '#e2e8f0', fontWeight: 600 }}>
+            <div style={{ fontSize: '0.82rem', color: '#e5e7eb', fontWeight: 600 }}>
               Founder: {ACADEMY_INFO.founderName}
-              <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+              <div style={{ fontSize: '0.75rem', color: '#9ca3af' }}>
                 {ACADEMY_INFO.founderCredentials}
               </div>
             </div>
@@ -1802,11 +1745,11 @@ export const LandingPage: React.FC = () => {
           <div>
             <h4 className="sh-footer-heading">Quick Links</h4>
             <div className="sh-footer-list">
-              <button type="button" className="sh-footer-link" onClick={() => scrollToSection('about')}>
-                About Academy
-              </button>
               <button type="button" className="sh-footer-link" onClick={() => scrollToSection('journey')}>
                 Learning Steps
+              </button>
+              <button type="button" className="sh-footer-link" onClick={() => scrollToSection('about')}>
+                About Academy
               </button>
               <button type="button" className="sh-footer-link" onClick={() => scrollToSection('courses')}>
                 All Courses
