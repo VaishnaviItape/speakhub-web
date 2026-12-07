@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { collection, query, where, getDocs, getDoc, doc, orderBy, limit } from 'firebase/firestore';
+import { collection, query, where, getDocs, getDoc, doc, onSnapshot } from 'firebase/firestore';
 import { db } from '../../config/firebase';
+import { extractTimestamp, getRecordTimestamp } from '../../components/ui/DataTable';
 import { Users, GraduationCap, BookOpen, CalendarDays, Activity, UserPlus, Clock } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { Link } from 'react-router-dom';
@@ -90,16 +91,6 @@ const Dashboard: React.FC = () => {
         const coursesSnapshot = await getDocs(coursesQuery);
         const activeCourses = coursesSnapshot.size;
 
-        // Fetch Recent Inquiries (Admin only)
-        if (!isTeacher) {
-          const inqQuery = query(collection(db, 'inquiries'), orderBy('createdAt', 'desc'), limit(5));
-          const inqSnapshot = await getDocs(inqQuery);
-          const inqList = inqSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-          setRecentInquiries(inqList);
-        } else {
-          setRecentInquiries([]);
-        }
-
         // Recent Batches
         setRecentBatches(allBatches.slice(0, 4));
 
@@ -117,6 +108,26 @@ const Dashboard: React.FC = () => {
     };
 
     fetchDashboardStats();
+
+    // Real-time Recent Inquiries listener (Admin only)
+    if (isTeacher) {
+      setRecentInquiries([]);
+      return;
+    }
+
+    const unsubInquiries = onSnapshot(
+      collection(db, 'inquiries'),
+      (inqSnapshot) => {
+        const inqList = inqSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        inqList.sort((a, b) => getRecordTimestamp(b) - getRecordTimestamp(a));
+        setRecentInquiries(inqList.slice(0, 5));
+      },
+      (err) => {
+        console.error("Error listening to recent inquiries:", err);
+      }
+    );
+
+    return () => unsubInquiries();
   }, [isTeacher, user]);
 
   const pieData = [
@@ -277,23 +288,28 @@ const Dashboard: React.FC = () => {
                   </div>
                   <div className="card-body p-0">
                     <div className="feed-list">
-                      {recentInquiries.length > 0 ? recentInquiries.map(inq => (
-                        <div key={inq.id} className="feed-item">
-                          <div className="feed-item-icon bg-indigo-100 text-indigo-600">
-                            {inq.studentName.charAt(0).toUpperCase()}
+                      {recentInquiries.length > 0 ? recentInquiries.map(inq => {
+                        const studentName = String(inq.studentName || inq.name || 'Student').trim() || 'Student';
+                        const statusVal = String(inq.status || 'pending').toLowerCase();
+                        const ts = extractTimestamp(inq.createdAt || inq.submittedAt || inq.date);
+                        return (
+                          <div key={inq.id} className="feed-item">
+                            <div className="feed-item-icon bg-indigo-100 text-indigo-600">
+                              {studentName.charAt(0).toUpperCase()}
+                            </div>
+                            <div className="feed-item-content">
+                              <h4>{studentName}</h4>
+                              <p>{inq.courseName || inq.course || '-'}</p>
+                            </div>
+                            <div className="feed-item-right">
+                              <span className={`status-dot ${statusVal === 'new' || statusVal === 'pending' ? 'dot-blue' : 'dot-green'}`}></span>
+                              <span className="text-xs text-gray-500">
+                                {ts ? new Date(ts).toLocaleDateString() : 'Recent'}
+                              </span>
+                            </div>
                           </div>
-                          <div className="feed-item-content">
-                            <h4>{inq.studentName}</h4>
-                            <p>{inq.courseName}</p>
-                          </div>
-                          <div className="feed-item-right">
-                            <span className={`status-dot ${inq.status === 'New' ? 'dot-blue' : 'dot-green'}`}></span>
-                            <span className="text-xs text-gray-500">
-                              {inq.createdAt?.seconds ? new Date(inq.createdAt.seconds * 1000).toLocaleDateString() : 'Recent'}
-                            </span>
-                          </div>
-                        </div>
-                      )) : (
+                        );
+                      }) : (
                         <div className="p-4 text-center text-sm text-gray-500">No recent enquiries</div>
                       )}
                     </div>

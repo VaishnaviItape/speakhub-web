@@ -1,4 +1,4 @@
-import type { Column } from '../../components/ui/DataTable';
+import { type Column, extractTimestamp } from '../../components/ui/DataTable';
 
 export interface ReportFilter {
   field: string;
@@ -203,11 +203,18 @@ export const ReportConfig: ReportGroup[] = [
         description: 'Displays all inquiries coming from the app.',
         collection: 'inquiries',
         columns: [
-          { key: 'studentName', header: 'Student Name' },
-          { key: 'phone', header: 'Phone' },
-          { key: 'courseName', header: 'Course' },
-          { key: 'status', header: 'Status', render: (row: any) => row.status ? row.status.toUpperCase() : 'PENDING' },
-          { key: 'createdAt', header: 'Date', render: (row: any) => row.createdAt?.toDate ? row.createdAt.toDate().toLocaleDateString() : '-' }
+          { key: 'studentName', header: 'Student Name', render: (row: any) => row.studentName || row.name || 'Student' },
+          { key: 'phone', header: 'Phone', render: (row: any) => row.phone || row.mobile || '-' },
+          { key: 'courseName', header: 'Course', render: (row: any) => row.courseName || row.course || '-' },
+          { key: 'status', header: 'Status', render: (row: any) => row.status ? String(row.status).toUpperCase() : 'PENDING' },
+          {
+            key: 'createdAt',
+            header: 'Date',
+            render: (row: any) => {
+              const ts = extractTimestamp(row.createdAt || row.submittedAt || row.timestamp || row.date);
+              return ts ? new Date(ts).toLocaleDateString() : '-';
+            }
+          }
         ]
       },
       {
@@ -217,10 +224,17 @@ export const ReportConfig: ReportGroup[] = [
         collection: 'inquiries',
         filters: [{ field: 'status', operator: '==', value: 'assigned' }],
         columns: [
-          { key: 'studentName', header: 'Student Name' },
-          { key: 'phone', header: 'Phone' },
+          { key: 'studentName', header: 'Student Name', render: (row: any) => row.studentName || row.name || 'Student' },
+          { key: 'phone', header: 'Phone', render: (row: any) => row.phone || row.mobile || '-' },
           { key: 'assignedBatchName', header: 'Assigned Batch' },
-          { key: 'createdAt', header: 'Inquiry Date', render: (row: any) => row.createdAt?.toDate ? row.createdAt.toDate().toLocaleDateString() : '-' }
+          {
+            key: 'createdAt',
+            header: 'Inquiry Date',
+            render: (row: any) => {
+              const ts = extractTimestamp(row.createdAt || row.submittedAt || row.timestamp || row.date);
+              return ts ? new Date(ts).toLocaleDateString() : '-';
+            }
+          }
         ]
       }
     ]

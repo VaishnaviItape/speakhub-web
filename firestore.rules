@@ -111,6 +111,13 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // --- INQUIRIES / ENQUIRIES ---
+    match /inquiries/{inquiryId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin() || isTeacher();
+    }
+
     // --- CONTENT VIEWS & ANALYTICS ---
     match /content_views/{viewId} {
       allow read, write: if isSignedIn();

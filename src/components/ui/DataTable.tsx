@@ -94,6 +94,7 @@ export const getRecordTimestamp = (row: any): number => {
   const priorityKeys = [
     'createdAt',
     'created_at',
+    'submittedAt',
     'addedAt',
     'added_at',
     'registeredAt',

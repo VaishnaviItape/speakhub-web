@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Check, CalendarPlus } from 'lucide-react';
-import DataTable, { type Column } from '../../components/ui/DataTable';
+import DataTable, { type Column, extractTimestamp, getRecordTimestamp } from '../../components/ui/DataTable';
 import Modal from '../../components/ui/Modal';
 import Select from '../../components/forms/Select';
 import { db } from '../../config/firebase';
-import { collection, query, getDocs, doc, updateDoc, deleteDoc, orderBy, where, addDoc } from 'firebase/firestore';
+import { collection, query, getDocs, onSnapshot, doc, updateDoc, deleteDoc, where, addDoc } from 'firebase/firestore';
 import '../../components/ui/TableStyles.css';
 
 interface Inquiry {
@@ -17,6 +17,9 @@ interface Inquiry {
   assignedBatchId?: string;
   assignedBatchName?: string;
   createdAt: any;
+  submittedAt?: any;
+  timestamp?: any;
+  date?: any;
 }
 
 interface Batch {
@@ -36,15 +39,29 @@ const Enquiries: React.FC = () => {
   const [selectedInquiry, setSelectedInquiry] = useState<Inquiry | null>(null);
   const [selectedBatchId, setSelectedBatchId] = useState('');
 
+  const mapInquiryDoc = (docSnap: any): Inquiry => {
+    const data = docSnap.data() || {};
+    return {
+      documentId: docSnap.id,
+      ...data,
+      studentName: data.studentName || data.name || 'Student',
+      phone: String(data.phone || data.mobile || ''),
+      courseName: data.courseName || data.course || '',
+      notes: data.notes || data.message || '',
+      status: String(data.status || 'pending').toLowerCase().trim(),
+      createdAt: data.createdAt || data.submittedAt || data.timestamp || data.date || null,
+    };
+  };
+
   const fetchInquiries = async () => {
     try {
       setIsLoading(true);
-      const q = query(collection(db, 'inquiries'), orderBy('createdAt', 'desc'));
-      const querySnapshot = await getDocs(q);
+      const querySnapshot = await getDocs(collection(db, 'inquiries'));
       const fetchedInquiries: Inquiry[] = [];
-      querySnapshot.forEach((doc) => {
-        fetchedInquiries.push({ documentId: doc.id, ...doc.data() } as Inquiry);
+      querySnapshot.forEach((docSnap) => {
+        fetchedInquiries.push(mapInquiryDoc(docSnap));
       });
+      fetchedInquiries.sort((a, b) => getRecordTimestamp(b) - getRecordTimestamp(a));
       setInquiries(fetchedInquiries);
     } catch (error) {
       console.error("Error fetching inquiries:", error);
@@ -69,8 +86,26 @@ const Enquiries: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchInquiries();
+    setIsLoading(true);
+    const unsub = onSnapshot(
+      collection(db, 'inquiries'),
+      (querySnapshot) => {
+        const fetchedInquiries: Inquiry[] = [];
+        querySnapshot.forEach((docSnap) => {
+          fetchedInquiries.push(mapInquiryDoc(docSnap));
+        });
+        fetchedInquiries.sort((a, b) => getRecordTimestamp(b) - getRecordTimestamp(a));
+        setInquiries(fetchedInquiries);
+        setIsLoading(false);
+      },
+      (error) => {
+        console.error("Error listening to inquiries:", error);
+        fetchInquiries();
+      }
+    );
+
     fetchBatches();
+    return () => unsub();
   }, []);
 
   const handleUpdateStatus = async (id: string, newStatus: string) => {
@@ -101,46 +136,45 @@ const Enquiries: React.FC = () => {
       });
 
       // 2. Add / Update Student in users collection
-      const cleanPhone = selectedInquiry.phone.replace(/[^0-9]/g, '');
-      const qPhone = query(collection(db, 'users'), where('phone', '==', cleanPhone));
-      const pSnap = await getDocs(qPhone);
-      
-      if (!pSnap.empty) {
-        // Update existing student
-        const userDoc = pSnap.docs[0];
-        const userData = userDoc.data();
-        await updateDoc(doc(db, 'users', userDoc.id), {
+      const rawDigits = String(selectedInquiry.phone || '').replace(/[^0-9]/g, '');
+      const cleanPhone = rawDigits.length >= 10 ? rawDigits.slice(-10) : rawDigits;
+      const phoneCandidates = Array.from(new Set([cleanPhone, rawDigits].filter(Boolean)));
+
+      let matchedUserDoc: any = null;
+      for (const phoneVal of phoneCandidates) {
+        if (matchedUserDoc) break;
+        const pSnap = await getDocs(query(collection(db, 'users'), where('phone', '==', phoneVal)));
+        if (!pSnap.empty) {
+          matchedUserDoc = pSnap.docs[0];
+          break;
+        }
+        const mSnap = await getDocs(query(collection(db, 'users'), where('mobile', '==', phoneVal)));
+        if (!mSnap.empty) {
+          matchedUserDoc = mSnap.docs[0];
+          break;
+        }
+      }
+
+      if (matchedUserDoc) {
+        const userData = matchedUserDoc.data();
+        await updateDoc(doc(db, 'users', matchedUserDoc.id), {
           role: userData.role || 'student',
           status: userData.status || 'active',
           batchIds: Array.from(new Set([...(userData.batchIds || []), selectedBatch.documentId])),
-          courseIds: Array.from(new Set([...(userData.courseIds || []), selectedBatch.courseId || '']))
+          courseIds: Array.from(new Set([...(userData.courseIds || []), selectedBatch.courseId || ''].filter(Boolean)))
         });
       } else {
-        // Try checking 'mobile' field just in case
-        const qMobile = query(collection(db, 'users'), where('mobile', '==', cleanPhone));
-        const mSnap = await getDocs(qMobile);
-        if (!mSnap.empty) {
-          const userDoc = mSnap.docs[0];
-          const userData = userDoc.data();
-          await updateDoc(doc(db, 'users', userDoc.id), {
-            role: userData.role || 'student',
-            status: userData.status || 'active',
-            batchIds: Array.from(new Set([...(userData.batchIds || []), selectedBatch.documentId])),
-            courseIds: Array.from(new Set([...(userData.courseIds || []), selectedBatch.courseId || '']))
-          });
-        } else {
-          // Create new student
-          await addDoc(collection(db, 'users'), {
-            name: selectedInquiry.studentName,
-            phone: cleanPhone,
-            mobile: cleanPhone,
-            role: 'student',
-            status: 'active',
-            batchIds: [selectedBatch.documentId],
-            courseIds: [selectedBatch.courseId || ''],
-            joiningDate: new Date()
-          });
-        }
+        // Create new student
+        await addDoc(collection(db, 'users'), {
+          name: selectedInquiry.studentName,
+          phone: cleanPhone,
+          mobile: cleanPhone,
+          role: 'student',
+          status: 'active',
+          batchIds: [selectedBatch.documentId],
+          courseIds: selectedBatch.courseId ? [selectedBatch.courseId] : [],
+          joiningDate: new Date()
+        });
       }
 
       setIsModalOpen(false);
@@ -164,25 +198,28 @@ const Enquiries: React.FC = () => {
     if (window.confirm('Are you sure you want to delete this inquiry?')) {
       try {
         if (inquiry.status === 'assigned' && inquiry.assignedBatchId) {
-          const cleanPhone = inquiry.phone.replace(/[^0-9]/g, '');
-          const qPhone = query(collection(db, 'users'), where('phone', '==', cleanPhone));
-          const pSnap = await getDocs(qPhone);
-          
-          if (!pSnap.empty) {
-            const userDoc = pSnap.docs[0];
-            const userData = userDoc.data();
-            await updateDoc(doc(db, 'users', userDoc.id), {
-              batchIds: (userData.batchIds || []).filter((id: string) => id !== inquiry.assignedBatchId)
-            });
-          } else {
-            const qMobile = query(collection(db, 'users'), where('mobile', '==', cleanPhone));
-            const mSnap = await getDocs(qMobile);
+          const rawDigits = String(inquiry.phone || '').replace(/[^0-9]/g, '');
+          const cleanPhone = rawDigits.length >= 10 ? rawDigits.slice(-10) : rawDigits;
+          const phoneCandidates = Array.from(new Set([cleanPhone, rawDigits].filter(Boolean)));
+
+          for (const phoneVal of phoneCandidates) {
+            const pSnap = await getDocs(query(collection(db, 'users'), where('phone', '==', phoneVal)));
+            if (!pSnap.empty) {
+              const userDoc = pSnap.docs[0];
+              const userData = userDoc.data();
+              await updateDoc(doc(db, 'users', userDoc.id), {
+                batchIds: (userData.batchIds || []).filter((id: string) => id !== inquiry.assignedBatchId)
+              });
+              break;
+            }
+            const mSnap = await getDocs(query(collection(db, 'users'), where('mobile', '==', phoneVal)));
             if (!mSnap.empty) {
               const userDoc = mSnap.docs[0];
               const userData = userDoc.data();
               await updateDoc(doc(db, 'users', userDoc.id), {
                 batchIds: (userData.batchIds || []).filter((id: string) => id !== inquiry.assignedBatchId)
               });
+              break;
             }
           }
         }
@@ -229,26 +266,30 @@ const Enquiries: React.FC = () => {
     {
       key: 'createdAt',
       header: 'Date',
-      render: (row) => (
-        <span className="text-sm text-gray-500">
-          {row.createdAt?.toDate ? row.createdAt.toDate().toLocaleDateString() : '-'}
-        </span>
-      )
+      render: (row) => {
+        const ts = extractTimestamp(row.createdAt || row.submittedAt || row.timestamp || row.date);
+        return (
+          <span className="text-sm text-gray-500">
+            {ts ? new Date(ts).toLocaleDateString() : '-'}
+          </span>
+        );
+      }
     },
     {
       key: 'status',
       header: 'Status',
       render: (row) => {
+        const statusNorm = (row.status || 'pending').toLowerCase().trim();
         let badgeClass = 'inactive'; 
-        if (row.status === 'resolved' || row.status === 'contacted' || row.status === 'assigned') badgeClass = 'active';
-        if (row.status === 'pending') badgeClass = 'pending';
+        if (statusNorm === 'resolved' || statusNorm === 'contacted' || statusNorm === 'assigned') badgeClass = 'active';
+        if (statusNorm === 'pending' || statusNorm === 'new') badgeClass = 'pending';
         
         return (
           <div className="flex gap-2 items-center">
             <span className={`dt-badge ${badgeClass}`}>
-              {row.status ? row.status.charAt(0).toUpperCase() + row.status.slice(1) : 'Pending'}
+              {statusNorm ? statusNorm.charAt(0).toUpperCase() + statusNorm.slice(1) : 'Pending'}
             </span>
-            {row.status === 'pending' && (
+            {(statusNorm === 'pending' || statusNorm === 'new') && (
               <>
                 <button 
                   title="Mark as Contacted"
@@ -266,7 +307,7 @@ const Enquiries: React.FC = () => {
                 </button>
               </>
             )}
-            {row.status === 'contacted' && (
+            {statusNorm === 'contacted' && (
               <button 
                 title="Assign Batch"
                 onClick={() => openAssignModal(row)}

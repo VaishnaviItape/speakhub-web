@@ -115,14 +115,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       
       if (data) {
         // BLOCK STUDENT LOGIN ON WEB APP
-        if (data.role === 'student') {
+        const normalizedRole = String(data.role || 'teacher').toLowerCase().trim() as 'admin' | 'teacher' | 'student';
+        if (normalizedRole === 'student') {
           console.warn("Student user attempted login on web app. Signing out.");
           await firebaseSignOut(auth);
           setUser(null);
           return;
         }
 
-        if (data.role === 'teacher') {
+        if (normalizedRole === 'teacher') {
           try {
             const teacherEmail = data.email || '';
             const teacherPhone = data.phone || data.mobile || '';
@@ -168,7 +169,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           phone: data.phone || data.mobile,
           address: data.address,
           name: data.name || data.firstName || 'User',
-          role: data.role || 'teacher',
+          role: normalizedRole,
           status: data.status || 'active',
           forcePasswordChange: data.forcePasswordChange,
           batchIds: data.batchIds || [],
@@ -182,11 +183,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         userDocUnsubRef.current = onSnapshot(doc(db, 'users', docId), (docSnap) => {
           if (docSnap.exists()) {
             const updatedData = docSnap.data();
+            const updatedRole = String(updatedData.role || normalizedRole).toLowerCase().trim() as 'admin' | 'teacher' | 'student';
             setUser(prev => {
               if (!prev) return null;
               return {
                 ...prev,
                 name: updatedData.name || updatedData.firstName || prev.name,
+                role: updatedRole,
                 status: updatedData.status || prev.status,
                 batchIds: updatedData.batchIds || [],
                 forcePasswordChange: updatedData.forcePasswordChange
@@ -236,7 +239,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     if (userData) {
-      if (userData.role === 'student') {
+      const normalizedRole = String(userData.role || '').toLowerCase().trim();
+      if (normalizedRole === 'student') {
         await firebaseSignOut(auth);
         setUser(null);
         return {
