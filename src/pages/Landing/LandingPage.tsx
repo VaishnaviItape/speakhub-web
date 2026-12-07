@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Award,
@@ -13,14 +13,12 @@ import {
   Globe,
   GraduationCap,
   Heart,
-  LogIn,
   Mail,
   MapPin,
   MessageSquarePlus,
   Mic,
   Phone,
   PlayCircle,
-  RotateCw,
   Search,
   Send,
   Sparkles,
@@ -37,13 +35,12 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import { useAuth } from '../../contexts/AuthContext';
 import { SpeakHub3DCanvas } from '../../components/3d/SpeakHub3DCanvas';
+import { StudentJourney3D } from '../../components/3d/StudentJourney3D';
 import { Tilt3DCard } from '../../components/3d/Tilt3DCard';
 import {
   ACADEMY_INFO,
   OFFICIAL_SPEAKHUB_COURSES,
-  PDF_SAMPLE_LESSON,
   type SpeakHubCourseCatalogItem,
 } from '../../data/speakHubCatalog';
 import {
@@ -72,6 +69,33 @@ const REVIEW_CATEGORIES: ReviewCategory[] = [
   'Website Feedback',
 ];
 
+const JOURNEY_STEPS = [
+  {
+    step: 1,
+    title: 'Find Your Course',
+    desc: 'Choose Foundation, Abacus, Phonics, Junior Spoken, or Advance English for your goal.',
+    color: '#2e86de',
+  },
+  {
+    step: 2,
+    title: 'Submit Inquiry / Free Demo',
+    desc: 'Pick a convenient date and time slot online or at our Warje-Malwadi, Pune center.',
+    color: '#57b847',
+  },
+  {
+    step: 3,
+    title: 'Attend Free Demo Batch',
+    desc: 'Experience interactive speaking sessions, friendly faculty, and Saturday activities.',
+    color: '#f5b82e',
+  },
+  {
+    step: 4,
+    title: 'Master in English',
+    desc: 'Graduate with fluent conversation, clear pronunciation, and lifelong confidence!',
+    color: '#e11d48',
+  },
+];
+
 const LOCAL_FEEDBACK_KEY = 'speakhub_local_testimonials_v1';
 
 const getCourseIcon = (key: SpeakHubCourseCatalogItem['iconKey']) => {
@@ -90,15 +114,16 @@ const getCourseIcon = (key: SpeakHubCourseCatalogItem['iconKey']) => {
 };
 
 export const LandingPage: React.FC = () => {
-  const { isAuthenticated, user } = useAuth();
   const location = useLocation();
 
   // Live courses merged with official 5 courses
   const [courses, setCourses] = useState<SpeakHubCourseCatalogItem[]>(OFFICIAL_SPEAKHUB_COURSES);
   const [activeCourseIdx, setActiveCourseIdx] = useState(0);
 
-  // Interactive Bilingual Lesson Flip Cards
-  const [flippedCardIds, setFlippedCardIds] = useState<Record<number, boolean>>({});
+  // Horizontal Scroll-Driven 4-Step Learning Journey State
+  const journeyRef = useRef<HTMLDivElement>(null);
+  const [journeyProgress, setJourneyProgress] = useState(0); // 0 to 3
+  const [learnerGender, setLearnerGender] = useState<'boy' | 'girl'>('girl');
 
   // Testimonials & Feedback State
   const [firebaseTestimonials, setFirebaseTestimonials] = useState<TestimonialItem[]>([]);
@@ -147,6 +172,26 @@ export const LandingPage: React.FC = () => {
       }, 150);
     }
   }, [location.pathname]);
+
+  // Scroll listener to smoothly drive horizontal 4-step journey on scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      const el = journeyRef.current;
+      if (!el) return;
+      if (window.innerWidth <= 960) return;
+
+      const rect = el.getBoundingClientRect();
+      const scrollableDistance = el.offsetHeight - window.innerHeight;
+      if (scrollableDistance <= 0) return;
+
+      const scrolled = Math.min(Math.max(-rect.top, 0), scrollableDistance);
+      const ratio = scrolled / scrollableDistance;
+      setJourneyProgress(ratio * 3);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Load live courses from Firestore (merge fees/updates into official 5 courses)
   useEffect(() => {
@@ -244,6 +289,7 @@ export const LandingPage: React.FC = () => {
   }, [firebaseTestimonials, reviewCategory, reviewSearch]);
 
   const displayedTestimonials = allTestimonials.slice(0, visibleReviewsCount);
+  const activeStepIdx = Math.min(3, Math.round(journeyProgress));
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -252,15 +298,23 @@ export const LandingPage: React.FC = () => {
     }
   };
 
+  const handleSelectJourneyStep = (idx: number) => {
+    setJourneyProgress(idx);
+    const el = journeyRef.current;
+    if (el && window.innerWidth > 960) {
+      const scrollableDistance = el.offsetHeight - window.innerHeight;
+      if (scrollableDistance > 0) {
+        const targetY = el.offsetTop + (idx / 3) * scrollableDistance;
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+      }
+    }
+  };
+
   const handleBookCourse = (course: SpeakHubCourseCatalogItem) => {
     setSelectedCourseName(course.courseName);
     setInquiryModeTab('demo');
     setPreferredLearningMode(course.mode);
     scrollToSection('contact-demo');
-  };
-
-  const toggleFlipCard = (id: number) => {
-    setFlippedCardIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   const handleFeedbackSubmit = async (e: React.FormEvent) => {
@@ -298,7 +352,7 @@ export const LandingPage: React.FC = () => {
         status: 'published',
         createdAt: serverTimestamp(),
       });
-      setFbSuccessMsg('Thank you! Your feedback has been published live to Speak Hub Academy.');
+      setFbSuccessMsg('Thank you! Your testimonial has been published live to Speak Hub Academy.');
       setFbName('');
       setFbComment('');
       setFbRating(5);
@@ -310,7 +364,7 @@ export const LandingPage: React.FC = () => {
         localStorage.setItem(LOCAL_FEEDBACK_KEY, JSON.stringify([newItem, ...existing]));
       } catch {}
       setFirebaseTestimonials((prev) => [newItem, ...prev]);
-      setFbSuccessMsg('Thank you! Your feedback has been recorded and displayed.');
+      setFbSuccessMsg('Thank you! Your testimonial has been recorded and displayed.');
       setFbName('');
       setFbComment('');
       setShowFeedbackForm(false);
@@ -406,7 +460,7 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="sh-landing-root">
-      {/* Top Sticky Glassmorphic Navigation */}
+      {/* PERMANENT FIXED NAVIGATION HEADER */}
       <header className="sh-nav">
         <div className="sh-nav-inner">
           <Link to="/" className="sh-brand">
@@ -421,14 +475,14 @@ export const LandingPage: React.FC = () => {
             <button type="button" className="sh-nav-link" onClick={() => scrollToSection('about')}>
               About
             </button>
+            <button type="button" className="sh-nav-link" onClick={() => scrollToSection('journey')}>
+              Learning Steps
+            </button>
             <button type="button" className="sh-nav-link" onClick={() => scrollToSection('courses')}>
               Courses
             </button>
-            <button type="button" className="sh-nav-link" onClick={() => scrollToSection('pdf-method')}>
-              Sample Lesson
-            </button>
             <button type="button" className="sh-nav-link" onClick={() => scrollToSection('testimonials')}>
-              Reviews ({GOOGLE_TESTIMONIALS.length + firebaseTestimonials.length}+)
+              Testimonials
             </button>
             <button type="button" className="sh-nav-link" onClick={() => scrollToSection('contact-demo')}>
               Contact &amp; Demo
@@ -436,21 +490,10 @@ export const LandingPage: React.FC = () => {
           </nav>
 
           <div className="sh-nav-actions">
-            {isAuthenticated && user?.role !== 'student' ? (
-              <Link to="/dashboard" className="sh-btn-ghost">
-                <LogIn size={15} />
-                <span>Admin Dashboard</span>
-              </Link>
-            ) : (
-              <Link to="/login" className="sh-btn-ghost">
-                <LogIn size={15} />
-                <span>Portal Login</span>
-              </Link>
-            )}
             <button
               type="button"
               className="sh-btn-green"
-              style={{ padding: '9px 18px', fontSize: '0.84rem' }}
+              style={{ padding: '9px 20px', fontSize: '0.84rem' }}
               onClick={() => {
                 setInquiryModeTab('demo');
                 scrollToSection('contact-demo');
@@ -462,8 +505,13 @@ export const LandingPage: React.FC = () => {
         </div>
       </header>
 
-      {/* HERO SECTION: CLEAN TYPOGRAPHY + ANIMATED STUDENT PHOTOGRAPHY + AMBIENT DEPTH */}
+      {/* HERO SECTION WITH FULL-BLEED STUDENT BACKGROUND + FOREGROUND COLLAGE */}
       <section className="sh-hero">
+        <div
+          className="sh-hero-bg-photo"
+          style={{ backgroundImage: `url(${readingClassPhoto})` }}
+        />
+        <div className="sh-hero-bg-overlay" />
         <SpeakHub3DCanvas activeCourseIndex={activeCourseIdx} />
 
         <div className="sh-hero-grid">
@@ -482,7 +530,7 @@ export const LandingPage: React.FC = () => {
               Join <strong>Speak Hub Academy</strong> founded by{' '}
               <strong>{ACADEMY_INFO.founderName}</strong> ({ACADEMY_INFO.founderCredentials}). Master{' '}
               <strong>Foundation, Abacus, Phonics, Junior Spoken &amp; Advance English</strong>{' '}
-              through bilingual Marathi-English notes, daily practice &amp; joyful Saturday activities.
+              through daily speaking practice &amp; joyful Saturday activities.
             </p>
 
             <div className="sh-hero-cta-row">
@@ -542,8 +590,8 @@ export const LandingPage: React.FC = () => {
 
             <Tilt3DCard maxTilt={9} className="sh-main-student-card">
               <img
-                src={readingClassPhoto}
-                alt="Happy students learning Phonics and English reading together"
+                src={handsRaisedPhoto}
+                alt="Happy Speak Hub students raising hands in class"
                 className="sh-main-student-img"
               />
               <div style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -576,6 +624,88 @@ export const LandingPage: React.FC = () => {
 
             <div className="sh-float-pill-bottom">
               Every Saturday Fun Games &amp; Debates
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* HORIZONTAL SCROLL-DRIVEN 4-STEP JOURNEY TO SPEAK HUB ACADEMY */}
+      <section id="journey" ref={journeyRef} className="sh-journey-scroll-zone">
+        <div className="sh-journey-sticky">
+          <div className="sh-container" style={{ width: '100%' }}>
+            <div className="sh-journey-header">
+              <div>
+                <span className="sh-eyebrow">STEP-BY-STEP LEARNING PATH</span>
+                <h2 className="sh-section-title" style={{ marginBottom: '4px' }}>
+                  Your Journey at Speak Hub Academy
+                </h2>
+                <p style={{ color: '#475569', fontSize: '0.95rem' }}>
+                  Scroll smoothly or click any step to watch your learner walk into Speak Hub Academy and graduate fluent in English.
+                </p>
+              </div>
+
+              <div className="sh-gender-switch" role="group" aria-label="Choose learner character">
+                <button
+                  type="button"
+                  className={`sh-gender-btn ${learnerGender === 'boy' ? 'active-boy' : ''}`}
+                  onClick={() => setLearnerGender('boy')}
+                >
+                  👦 Boy Learner
+                </button>
+                <button
+                  type="button"
+                  className={`sh-gender-btn ${learnerGender === 'girl' ? 'active-girl' : ''}`}
+                  onClick={() => setLearnerGender('girl')}
+                >
+                  👧 Girl Learner
+                </button>
+              </div>
+            </div>
+
+            <div className="sh-journey-stage-box">
+              <div className="sh-journey-stage-badge">
+                {activeStepIdx === 3
+                  ? '🎓 Graduated at Speak Hub Academy — Master in English!'
+                  : `Step ${activeStepIdx + 1} of 4: ${JOURNEY_STEPS[activeStepIdx].title}`}
+              </div>
+              <StudentJourney3D progress={journeyProgress} gender={learnerGender} />
+            </div>
+
+            <div className="sh-journey-progress-bar-wrap">
+              <div
+                className="sh-journey-progress-bar-fill"
+                style={{ width: `${Math.max(12, (journeyProgress / 3) * 100)}%` }}
+              />
+            </div>
+
+            <div className="sh-journey-steps-row">
+              {JOURNEY_STEPS.map((item, idx) => {
+                const isActive = idx === activeStepIdx;
+                const isPassed = idx < activeStepIdx;
+                return (
+                  <button
+                    key={item.step}
+                    type="button"
+                    onClick={() => handleSelectJourneyStep(idx)}
+                    className={`sh-journey-step-card ${isActive ? 'is-active' : ''} ${
+                      isPassed ? 'is-passed' : ''
+                    }`}
+                  >
+                    <div
+                      className="sh-step-num"
+                      style={{ backgroundColor: item.color }}
+                    >
+                      {item.step}
+                    </div>
+                    <div style={{ fontWeight: 800, fontSize: '0.98rem', color: '#0f172a', marginBottom: '4px' }}>
+                      {item.title}
+                    </div>
+                    <div style={{ fontSize: '0.8rem', lineHeight: 1.5, color: '#64748b' }}>
+                      {item.desc}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -622,9 +752,9 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               className="sh-btn-green"
-              onClick={() => scrollToSection('pdf-method')}
+              onClick={() => scrollToSection('courses')}
             >
-              <span>Try Day-32 Bilingual Lesson</span>
+              <span>Explore Our 5 Courses</span>
               <ChevronRight size={17} />
             </button>
           </div>
@@ -767,142 +897,21 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* SECTION 4: INTERACTIVE BILINGUAL PDF LESSON EXPLORER */}
-      <section id="pdf-method" className="sh-section sh-pdf-section">
-        <div className="sh-container">
-          <div style={{ textAlign: 'center', maxWidth: '780px', margin: '0 auto' }}>
-            <span className="sh-eyebrow" style={{ color: '#fbbf24' }}>
-              FROM OUR OFFICIAL CURRICULUM • {PDF_SAMPLE_LESSON.dayBadge}
-            </span>
-            <h2 className="sh-section-title" style={{ color: '#ffffff' }}>
-              Experience Our Bilingual Marathi + English Method
-            </h2>
-            <p style={{ color: '#cbd5e1', fontSize: '0.98rem', lineHeight: 1.65 }}>
-              <strong>{PDF_SAMPLE_LESSON.topicTitle}</strong> — {PDF_SAMPLE_LESSON.definitionEn}
-              <br />
-              <span style={{ color: '#fde68a' }}>{PDF_SAMPLE_LESSON.definitionMr}</span>
-            </p>
-          </div>
-
-          <div className="sh-flip-grid">
-            {PDF_SAMPLE_LESSON.sentences.map((item) => {
-              const isFlipped = Boolean(flippedCardIds[item.id]);
-              return (
-                <div
-                  key={item.id}
-                  onClick={() => toggleFlipCard(item.id)}
-                  className={`sh-flip-card-wrap ${isFlipped ? 'is-flipped' : ''}`}
-                >
-                  <div className="sh-flip-card-inner">
-                    <div className="sh-flip-face sh-flip-front">
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '2.1rem' }}>{item.emoji}</span>
-                        <span
-                          style={{
-                            fontSize: '0.72rem',
-                            fontWeight: 700,
-                            padding: '4px 10px',
-                            borderRadius: '999px',
-                            background: 'rgba(87, 184, 71, 0.25)',
-                            color: '#86efac',
-                          }}
-                        >
-                          Positive • Tap to Flip
-                        </span>
-                      </div>
-                      <div>
-                        <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#ffffff', marginBottom: '4px' }}>
-                          {item.affirmativeEn}
-                        </div>
-                        <div style={{ fontSize: '1rem', fontWeight: 700, color: '#93c5fd' }}>
-                          {item.affirmativeMr}
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: '#cbd5e1' }}>
-                        <RotateCw size={13} />
-                        <span>Click for Negative Sentence</span>
-                      </div>
-                    </div>
-
-                    <div className="sh-flip-face sh-flip-back">
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '2.1rem' }}>{item.emoji}</span>
-                        <span
-                          style={{
-                            fontSize: '0.72rem',
-                            fontWeight: 700,
-                            padding: '4px 10px',
-                            borderRadius: '999px',
-                            background: 'rgba(255, 255, 255, 0.22)',
-                            color: '#ffffff',
-                          }}
-                        >
-                          Negative Form
-                        </span>
-                      </div>
-                      <div>
-                        <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#ffffff', marginBottom: '4px' }}>
-                          {item.negativeEn}
-                        </div>
-                        <div style={{ fontSize: '1rem', fontWeight: 700, color: '#fde68a' }}>
-                          {item.negativeMr}
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: '#ffe4e6' }}>
-                        <RotateCw size={13} />
-                        <span>Tap to flip back</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div style={{ marginTop: '44px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#ffffff' }}>
-                {PDF_SAMPLE_LESSON.professionsTitle} (Daily Vocabulary Builder)
-              </h3>
-              <span style={{ fontSize: '0.8rem', color: '#fde68a', fontWeight: 600 }}>
-                Included in Foundation &amp; Junior Spoken Notes
-              </span>
-            </div>
-
-            <div className="sh-professions-grid">
-              {PDF_SAMPLE_LESSON.professions.map((prof) => (
-                <div key={prof.num} className="sh-profession-chip">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                    <span style={{ fontSize: '1.25rem' }}>{prof.icon}</span>
-                    <span style={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff' }}>
-                      {prof.num}. {prof.en}
-                    </span>
-                  </div>
-                  <div style={{ fontSize: '0.84rem', color: '#93c5fd', fontWeight: 600 }}>
-                    {prof.mr}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 5: TESTIMONIALS ("What Parents & Students Say") + GIVE FEEDBACK */}
+      {/* SECTION 4: TESTIMONIALS ("What Parents & Students Say") + GIVE FEEDBACK */}
       <section id="testimonials" className="sh-section sh-testimonials-section">
         <div className="sh-container">
           <div style={{ textAlign: 'center', maxWidth: '780px', margin: '0 auto 24px' }}>
-            <span className="sh-eyebrow">VERIFIED GOOGLE REVIEWS &amp; FEEDBACK</span>
+            <span className="sh-eyebrow">TESTIMONIALS</span>
             <h2 className="sh-section-title">What Parents &amp; Students Say</h2>
             <p style={{ color: '#475569', fontSize: '0.96rem', marginBottom: '16px' }}>
-              Real stories from learners and parents across Pune &amp; online batches.{' '}
+              Verified stories from learners and parents across Pune &amp; online batches.{' '}
               <a
                 href={ACADEMY_INFO.googleReviewsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ color: '#e11d48', fontWeight: 700, textDecoration: 'underline' }}
               >
-                View on Google Maps <ExternalLink size={13} style={{ display: 'inline' }} />
+                Read on Google <ExternalLink size={13} style={{ display: 'inline' }} />
               </a>
             </p>
 
@@ -952,7 +961,7 @@ export const LandingPage: React.FC = () => {
                 Share Your Speak Hub Academy Experience
               </h3>
               <p style={{ fontSize: '0.85rem', color: '#64748b', marginBottom: '16px' }}>
-                Your review helps parents and students choose the right course.
+                Your testimonial helps parents and students choose the right course.
               </p>
 
               {fbErrorMsg && (
@@ -1049,7 +1058,7 @@ export const LandingPage: React.FC = () => {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px' }}>
-                    Your Feedback *
+                    Your Testimonial *
                   </label>
                   <textarea
                     className="sh-input"
@@ -1071,7 +1080,7 @@ export const LandingPage: React.FC = () => {
                   </button>
                   <button type="submit" className="sh-btn-green" disabled={fbSubmitting}>
                     <Send size={15} />
-                    <span>{fbSubmitting ? 'Submitting...' : 'Submit Feedback'}</span>
+                    <span>{fbSubmitting ? 'Submitting...' : 'Submit Testimonial'}</span>
                   </button>
                 </div>
               </form>
@@ -1110,7 +1119,7 @@ export const LandingPage: React.FC = () => {
                 type="text"
                 className="sh-input"
                 style={{ paddingLeft: '40px', background: '#ffffff' }}
-                placeholder="Search reviews by name, teacher, Phonics, Abacus..."
+                placeholder="Search testimonials by name, teacher, Phonics, Abacus..."
                 value={reviewSearch}
                 onChange={(e) => {
                   setReviewSearch(e.target.value);
@@ -1151,7 +1160,7 @@ export const LandingPage: React.FC = () => {
                           {rev.reviewerName}
                         </div>
                         <div style={{ fontSize: '0.73rem', color: '#64748b' }}>
-                          {rev.badge || 'Reviewer'} • {rev.timeAgo}
+                          {rev.badge || 'Learner'} • {rev.timeAgo}
                         </div>
                       </div>
                     </div>
@@ -1213,7 +1222,7 @@ export const LandingPage: React.FC = () => {
                 )}
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.74rem', color: '#94a3b8' }}>
-                  <span>{rev.source === 'website_feedback' ? 'Live Website Feedback' : 'Google Maps Review'}</span>
+                  <span>{rev.source === 'website_feedback' ? 'Live Website Testimonial' : 'Verified Parent / Student'}</span>
                   {rev.likes ? (
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#e11d48', fontWeight: 700 }}>
                       <Heart size={12} fill="#e11d48" /> {rev.likes}
@@ -1236,16 +1245,21 @@ export const LandingPage: React.FC = () => {
                 style={{ padding: '12px 26px', fontSize: '0.9rem' }}
                 onClick={() => setVisibleReviewsCount((c) => c + 12)}
               >
-                Load More Reviews ({allTestimonials.length - visibleReviewsCount} more)
+                Load More Testimonials ({allTestimonials.length - visibleReviewsCount} more)
               </button>
             </div>
           )}
         </div>
       </section>
 
-      {/* SECTION 6: GREEN FULL-WIDTH BANNER */}
+      {/* SECTION 5: GREEN FULL-WIDTH BANNER WITH CLASSROOM PHOTO BACKGROUND */}
       <section className="sh-green-banner">
-        <div className="sh-container" style={{ maxWidth: '820px' }}>
+        <div
+          className="sh-green-bg-photo"
+          style={{ backgroundImage: `url(${classroomPhoto})` }}
+        />
+        <div className="sh-green-bg-overlay" />
+        <div className="sh-container" style={{ maxWidth: '820px', position: 'relative', zIndex: 2 }}>
           <span
             style={{
               display: 'inline-block',
@@ -1264,7 +1278,7 @@ export const LandingPage: React.FC = () => {
           <h2 style={{ fontSize: 'clamp(1.9rem, 3.4vw, 2.7rem)', fontWeight: 900, marginBottom: '14px' }}>
             Your Kids &amp; Career Are Our Future
           </h2>
-          <p style={{ fontSize: '1.02rem', lineHeight: 1.65, opacity: 0.95, marginBottom: '24px' }}>
+          <p style={{ fontSize: '1.02rem', lineHeight: 1.65, opacity: 0.96, marginBottom: '24px' }}>
             From 5-year-old Phonics &amp; Abacus learners to corporate interview aspirants, our
             daily conversation sessions, Saturday activities, and structured notes build fearless
             communicators.
@@ -1287,7 +1301,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* SECTION 7: COLORFUL STUDENT MOSAIC GRID + YOUTUBE MASTERCLASSES */}
+      {/* SECTION 6: COLORFUL STUDENT MOSAIC GRID + YOUTUBE MASTERCLASSES */}
       <section className="sh-section">
         <div className="sh-container">
           <div className="sh-bento-grid">
@@ -1318,8 +1332,8 @@ export const LandingPage: React.FC = () => {
                   Education is the Key to Success
                 </h3>
                 <p style={{ fontSize: '0.92rem', lineHeight: 1.6, opacity: 0.95 }}>
-                  Easy bilingual Marathi + English worksheets (like Day-32 “I - मी”) so even
-                  complete beginners understand grammar &amp; tenses within a week.
+                  Easy bilingual Marathi + English worksheets so even complete beginners understand
+                  grammar &amp; tenses within a week.
                 </p>
               </div>
               <div style={{ marginTop: '18px', fontWeight: 800, fontSize: '0.84rem' }}>
@@ -1368,13 +1382,13 @@ export const LandingPage: React.FC = () => {
             </Tilt3DCard>
 
             <Tilt3DCard maxTilt={6} className="sh-bento-card sh-bento-photo-card">
-              <img src={handsRaisedPhoto} alt="Students raising hands in classroom" />
+              <img src={readingClassPhoto} alt="Students reading English books in class" />
             </Tilt3DCard>
           </div>
         </div>
       </section>
 
-      {/* SECTION 8: GOLD SIGN UP / BOOK DEMO & CONTACT US (Configured with Firebase) */}
+      {/* SECTION 7: GOLD SIGN UP / BOOK DEMO & CONTACT US (Configured with Firebase) */}
       <section id="contact-demo" className="sh-demo-section">
         <div className="sh-demo-grid">
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -1446,7 +1460,6 @@ export const LandingPage: React.FC = () => {
               </div>
             </Tilt3DCard>
 
-            {/* Cheerful Student Photo + Direct Contact Card */}
             <div
               style={{
                 background: 'rgba(255,255,255,0.94)',
@@ -1738,10 +1751,9 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* PROPER MULTI-COLUMN ACADEMY FOOTER */}
+      {/* PROPER MULTI-COLUMN ACADEMY FOOTER (NO PUBLIC ADMIN/LOGIN LINKS) */}
       <footer className="sh-footer">
         <div className="sh-footer-grid">
-          {/* Column 1: Academy Brand & Founder */}
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
               <img
@@ -1770,7 +1782,6 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Column 2: Our Courses */}
           <div>
             <h4 className="sh-footer-heading">Our Courses</h4>
             <div className="sh-footer-list">
@@ -1788,32 +1799,30 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Column 3: Quick Links */}
           <div>
             <h4 className="sh-footer-heading">Quick Links</h4>
             <div className="sh-footer-list">
               <button type="button" className="sh-footer-link" onClick={() => scrollToSection('about')}>
                 About Academy
               </button>
-              <button type="button" className="sh-footer-link" onClick={() => scrollToSection('pdf-method')}>
-                Day-32 Sample Lesson
+              <button type="button" className="sh-footer-link" onClick={() => scrollToSection('journey')}>
+                Learning Steps
+              </button>
+              <button type="button" className="sh-footer-link" onClick={() => scrollToSection('courses')}>
+                All Courses
               </button>
               <button type="button" className="sh-footer-link" onClick={() => scrollToSection('testimonials')}>
-                Google Reviews &amp; Feedback
+                Testimonials
               </button>
               <button type="button" className="sh-footer-link" onClick={() => { setInquiryModeTab('demo'); scrollToSection('contact-demo'); }}>
                 Book a Free Demo
               </button>
-              <Link to="/login" className="sh-footer-link">
-                Staff / Admin Login
-              </Link>
               <Link to="/privacy" className="sh-footer-link">
                 Privacy Policy &amp; Terms
               </Link>
             </div>
           </div>
 
-          {/* Column 4: Contact & Timings */}
           <div>
             <h4 className="sh-footer-heading">Contact &amp; Timings</h4>
             <div className="sh-footer-list">

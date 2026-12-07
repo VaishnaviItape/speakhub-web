@@ -3,26 +3,34 @@
   background: #ffffff;
   color: #0f172a;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
+  padding-top: 72px;
 }
 
-/* Sticky Glass Header */
+/* Permanent Fixed Header */
 .sh-nav {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 72px;
   z-index: 60;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+  display: flex;
+  align-items: center;
 }
 
 .sh-nav-inner {
+  width: 100%;
   max-width: 1240px;
   margin: 0 auto;
-  padding: 12px 24px;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -64,7 +72,7 @@
 .sh-nav-links {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 26px;
 }
 
 .sh-nav-link {
@@ -157,15 +165,34 @@
   margin: 0 auto;
 }
 
-/* Hero Section */
+/* Hero Section with Full-Bleed Soft Student Background Image */
 .sh-hero {
   position: relative;
   padding: 52px 24px 76px;
-  background: radial-gradient(circle at 15% 20%, rgba(225, 29, 72, 0.06), transparent 45%),
-    radial-gradient(circle at 85% 25%, rgba(46, 134, 222, 0.08), transparent 45%),
-    radial-gradient(circle at 55% 85%, rgba(87, 184, 71, 0.06), transparent 45%),
-    #ffffff;
+  background-color: #ffffff;
   overflow: hidden;
+}
+
+.sh-hero-bg-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.14;
+  transform: scale(1.03);
+  z-index: 0;
+}
+
+.sh-hero-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.88) 55%,
+    rgba(255, 241, 242, 0.82) 100%
+  );
+  z-index: 1;
 }
 
 .sh-hero-grid {
@@ -253,10 +280,10 @@
   color: #64748b;
 }
 
-/* Animated Student Collage Stage (Depth + Smooth Floating Motion) */
+/* Animated Student Collage Stage */
 .sh-photo-stage {
   position: relative;
-  min-height: 470px;
+  min-height: 460px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -278,7 +305,7 @@
 
 .sh-main-student-img {
   width: 100%;
-  height: 350px;
+  height: 345px;
   object-fit: cover;
   display: block;
   transition: transform 0.6s ease;
@@ -351,6 +378,149 @@
 @keyframes shFloatReverse {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(9px); }
+}
+
+/* Scroll-Driven Horizontal Learning Journey Section */
+.sh-journey-scroll-zone {
+  position: relative;
+  height: 230vh;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 50%, #fffbeb 100%);
+}
+
+.sh-journey-sticky {
+  position: sticky;
+  top: 72px;
+  min-height: calc(100vh - 72px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px 24px;
+  overflow: hidden;
+}
+
+.sh-journey-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.sh-gender-switch {
+  display: inline-flex;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 4px;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+.sh-gender-btn {
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  background: transparent;
+  color: #475569;
+  transition: all 0.2s ease;
+}
+
+.sh-gender-btn.active-boy {
+  background: #2e86de;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(46, 134, 222, 0.35);
+}
+
+.sh-gender-btn.active-girl {
+  background: #e11d48;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
+}
+
+.sh-journey-stage-box {
+  position: relative;
+  height: 310px;
+  border-radius: 24px;
+  background: radial-gradient(circle at 75% 35%, rgba(250, 204, 21, 0.18), transparent 55%),
+    linear-gradient(180deg, #e0f2fe 0%, #f8fafc 75%, #e2e8f0 100%);
+  border: 2px solid #ffffff;
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.1);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.sh-journey-stage-badge {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #1e1b4b;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  z-index: 4;
+}
+
+.sh-journey-progress-bar-wrap {
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.sh-journey-progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2e86de 0%, #57b847 38%, #f5b82e 72%, #e11d48 100%);
+  border-radius: 999px;
+  transition: width 0.25s ease-out;
+}
+
+.sh-journey-steps-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.sh-journey-step-card {
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 16px 18px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.28s ease;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
+  opacity: 0.65;
+}
+
+.sh-journey-step-card.is-passed {
+  opacity: 0.92;
+  border-color: #cbd5e1;
+}
+
+.sh-journey-step-card.is-active {
+  opacity: 1;
+  border-color: #e11d48;
+  transform: translateY(-6px);
+  box-shadow: 0 18px 34px rgba(225, 29, 72, 0.14);
+}
+
+.sh-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 8px;
 }
 
 /* About / Founder Split Section */
@@ -461,7 +631,7 @@
   animation: shFloatReverse 5.5s ease-in-out infinite;
 }
 
-/* Happy Students Gallery Strip (Right Above Courses - Matching Reference) */
+/* Happy Students Photo Banner */
 .sh-students-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -493,7 +663,7 @@
 .sh-strip-caption {
   position: absolute;
   inset: auto 10px 10px 10px;
-  background: rgba(15, 23, 42, 0.72);
+  background: rgba(15, 23, 42, 0.74);
   backdrop-filter: blur(6px);
   color: #ffffff;
   font-size: 0.78rem;
@@ -598,87 +768,28 @@
   transform: translateY(-2px);
 }
 
-/* Interactive Bilingual PDF Lesson Section */
-.sh-pdf-section {
-  background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
-  color: #ffffff;
-}
-
-.sh-flip-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-  margin-top: 28px;
-}
-
-.sh-flip-card-wrap {
-  perspective: 1200px;
-  height: 225px;
-  cursor: pointer;
-}
-
-.sh-flip-card-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  transform-style: preserve-3d;
-}
-
-.sh-flip-card-wrap.is-flipped .sh-flip-card-inner {
-  transform: rotateY(180deg);
-}
-
-.sh-flip-face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  border-radius: 20px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  box-shadow: 0 20px 35px rgba(0, 0, 0, 0.3);
-}
-
-.sh-flip-front {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(10px);
-}
-
-.sh-flip-back {
-  background: linear-gradient(145deg, #e11d48 0%, #9f1239 100%);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  transform: rotateY(180deg);
-}
-
-.sh-professions-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.sh-profession-chip {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 14px;
-  padding: 12px 14px;
-  transition: transform 0.22s ease, background 0.22s ease;
-}
-
-.sh-profession-chip:hover {
-  transform: translateY(-4px) scale(1.03);
-  background: rgba(255, 255, 255, 0.16);
-}
-
-/* Full-width Green Banner */
+/* Full-width Green Banner with Background Classroom Photography */
 .sh-green-banner {
-  background: linear-gradient(135deg, #57b847 0%, #3d9a30 100%);
+  position: relative;
   color: #ffffff;
   text-align: center;
-  padding: 72px 24px;
+  padding: 82px 24px;
+  overflow: hidden;
+  background: #3d9a30;
+}
+
+.sh-green-bg-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.22;
+}
+
+.sh-green-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(87, 184, 71, 0.88) 0%, rgba(46, 125, 50, 0.92) 100%);
 }
 
 /* Bento Mosaic Grid */
@@ -724,12 +835,6 @@
 .sh-bento-blue {
   background: linear-gradient(145deg, #2e86de 0%, #0284c7 100%);
   color: #ffffff;
-}
-
-.sh-bento-white {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  color: #0f172a;
 }
 
 .sh-bento-red {
@@ -965,10 +1070,16 @@
   .sh-students-strip {
     grid-template-columns: 1fr;
   }
-  .sh-flip-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .sh-journey-scroll-zone {
+    height: auto;
   }
-  .sh-professions-grid {
+  .sh-journey-sticky {
+    position: relative;
+    top: 0;
+    min-height: auto;
+    padding: 56px 20px;
+  }
+  .sh-journey-steps-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .sh-reviews-grid {
@@ -985,7 +1096,7 @@
 @media (max-width: 640px) {
   .sh-courses-grid,
   .sh-reviews-grid,
-  .sh-flip-grid,
+  .sh-journey-steps-row,
   .sh-footer-grid {
     grid-template-columns: 1fr;
   }
@@ -996,6 +1107,6 @@
     display: none;
   }
   .sh-nav-inner {
-    padding: 10px 14px;
+    padding: 0 14px;
   }
 }
