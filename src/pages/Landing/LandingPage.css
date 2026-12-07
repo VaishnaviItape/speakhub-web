@@ -21,7 +21,7 @@
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid #e5e7eb;
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
   display: flex;
   align-items: center;
 }
@@ -51,7 +51,6 @@
   border-radius: 10px;
   background: #ffffff;
   padding: 2px;
-  border: 1px solid #f1f5f9;
 }
 
 .sh-brand-title {
@@ -116,18 +115,18 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 26px;
+  padding: 12px 28px;
   border-radius: 999px;
   font-size: 0.94rem;
   font-weight: 700;
   color: #ffffff;
-  background: #48a942;
-  box-shadow: 0 6px 16px rgba(72, 169, 66, 0.25);
+  background: #57b847;
+  box-shadow: 0 6px 16px rgba(87, 184, 71, 0.25);
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .sh-btn-green:hover {
-  background: #3d9437;
+  background: #469d38;
   transform: translateY(-2px);
 }
 
@@ -136,7 +135,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 26px;
+  padding: 12px 28px;
   border-radius: 999px;
   font-size: 0.94rem;
   font-weight: 700;
@@ -151,164 +150,168 @@
   transform: translateY(-2px);
 }
 
-/* Section Container */
 .sh-section {
   padding: 68px 24px;
   position: relative;
 }
 
 .sh-container {
-  max-width: 1180px;
+  max-width: 1160px;
   margin: 0 auto;
 }
 
-/* Clean Warm Hero with Indian Classroom Background */
+/* HERO SECTION — Centered Bright Layout Matching Reference + Real Kids Row */
 .sh-hero {
   position: relative;
-  padding: 56px 24px 68px;
-  background-color: #ffffff;
+  padding: 46px 24px 0;
+  background: #ffffff;
+  text-align: center;
   overflow: hidden;
   border-bottom: 1px solid #f1f5f9;
 }
 
-.sh-hero-bg-photo {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  opacity: 0.13;
-  z-index: 0;
-}
-
-.sh-hero-bg-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    95deg,
-    rgba(255, 255, 255, 0.97) 0%,
-    rgba(255, 255, 255, 0.92) 56%,
-    rgba(255, 250, 240, 0.84) 100%
-  );
-  z-index: 1;
-}
-
-.sh-hero-grid {
-  position: relative;
-  z-index: 2;
-  max-width: 1180px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1.04fr 0.96fr;
-  align-items: center;
-  gap: 44px;
-}
-
-.sh-hero-kicker {
-  display: inline-block;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #e11d48;
-  background: #fff1f2;
-  border: 1px solid #fecdd3;
-  padding: 6px 14px;
-  border-radius: 999px;
-  margin-bottom: 16px;
+.sh-hero-inner {
+  max-width: 820px;
+  margin: 0 auto 34px;
 }
 
 .sh-hero-title {
-  font-size: clamp(2.25rem, 4.2vw, 3.45rem);
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  color: #111827;
-  margin-bottom: 16px;
-}
-
-.sh-hero-title span {
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  font-weight: 900;
+  line-height: 1.1;
   color: #e11d48;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
 }
 
 .sh-hero-subtitle {
-  font-size: 1.05rem;
-  line-height: 1.68;
-  color: #4b5563;
-  max-width: 550px;
-  margin-bottom: 24px;
+  font-size: 1.06rem;
+  line-height: 1.65;
+  color: #374151;
+  margin-bottom: 22px;
 }
 
 .sh-hero-cta-row {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 12px;
-  margin-bottom: 28px;
+  margin-bottom: 16px;
 }
 
-.sh-hero-stats {
+.sh-hero-kids-row {
+  max-width: 1160px;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  max-width: 520px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding-bottom: 36px;
 }
 
-.sh-stat-pill {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 14px;
-  padding: 12px 14px;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
-}
-
-.sh-stat-pill strong {
-  display: block;
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: #111827;
-}
-
-.sh-stat-pill span {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #6b7280;
-}
-
-/* Simple Clean Hero Student Frame */
-.sh-hero-photo-wrap {
-  position: relative;
-}
-
-.sh-hero-photo-card {
-  border-radius: 24px;
+.sh-hero-kid-card {
+  border-radius: 20px;
   overflow: hidden;
-  border: 8px solid #ffffff;
-  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.14);
-  background: #ffffff;
-  transition: transform 0.35s ease;
+  height: 250px;
+  border: 5px solid #ffffff;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.11);
+  transition: transform 0.3s ease;
+  background: #f8fafc;
 }
 
-.sh-hero-photo-card:hover {
-  transform: translateY(-4px);
+.sh-hero-kid-card:hover {
+  transform: translateY(-6px);
 }
 
-.sh-hero-photo-card img {
+.sh-hero-kid-card img {
   width: 100%;
-  height: 360px;
+  height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.sh-hero-photo-caption {
-  padding: 14px 18px;
-  display: flex;
-  justify-content: space-between;
+/* ABOUT & CIRCULAR KIDS PHOTO SECTION */
+.sh-about-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 44px;
   align-items: center;
-  background: #ffffff;
 }
 
-/* Clear Simple Journey Section: 4 Step Cards on TOP + Big Learner Stage BELOW */
+.sh-eyebrow {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e11d48;
+  margin-bottom: 8px;
+}
+
+.sh-section-title {
+  font-size: clamp(1.8rem, 3vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.18;
+  color: #111827;
+  margin-bottom: 14px;
+}
+
+.sh-quote-box {
+  background: #fff8f6;
+  border-left: 4px solid #e11d48;
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin: 18px 0;
+}
+
+.sh-quote-text {
+  font-size: 0.98rem;
+  font-style: italic;
+  color: #1f2937;
+  line-height: 1.65;
+  margin-bottom: 8px;
+}
+
+.sh-founder-meta {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #be123c;
+}
+
+.sh-circle-showcase {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.sh-circle-photo-wrap {
+  width: 100%;
+  max-width: 390px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 10px solid #ffffff;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.14);
+  transition: transform 0.35s ease;
+}
+
+.sh-circle-photo-wrap:hover {
+  transform: scale(1.03);
+}
+
+.sh-circle-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* JOURNEY SECTION: 4 CARDS AT TOP + REAL PHOTO SHOWCASE BELOW (NO CARTOON) */
 .sh-journey-section {
   background: #f8fafc;
   padding: 68px 24px;
+  border-top: 1px solid #f1f5f9;
   border-bottom: 1px solid #e5e7eb;
 }
 
@@ -327,7 +330,6 @@
   border: 1px solid #d1d5db;
   border-radius: 999px;
   padding: 4px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
 }
 
 .sh-gender-btn {
@@ -397,7 +399,7 @@
   background: #e5e7eb;
   border-radius: 999px;
   overflow: hidden;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .sh-journey-progress-bar-fill {
@@ -407,195 +409,124 @@
   transition: width 0.35s ease;
 }
 
-.sh-journey-stage-box {
-  position: relative;
-  height: 390px;
-  border-radius: 22px;
-  background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 74%, #e2e8f0 100%);
-  border: 2px solid #ffffff;
-  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
+.sh-journey-real-stage {
+  background: #ffffff;
+  border-radius: 24px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
   overflow: hidden;
+  min-height: 380px;
 }
 
-.sh-journey-stage-caption {
+.sh-journey-photo-box {
+  position: relative;
+  min-height: 380px;
+  overflow: hidden;
+  background: #f1f5f9;
+}
+
+.sh-journey-photo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s ease;
+}
+
+.sh-journey-real-stage:hover .sh-journey-photo-box img {
+  transform: scale(1.03);
+}
+
+.sh-journey-school-badge {
   position: absolute;
-  top: 14px;
+  top: 16px;
   left: 16px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid #e5e7eb;
+  background: rgba(17, 24, 39, 0.86);
+  color: #ffffff;
+  padding: 8px 16px;
   border-radius: 999px;
-  padding: 7px 16px;
   font-size: 0.82rem;
   font-weight: 700;
-  color: #111827;
-  z-index: 4;
 }
 
-.sh-journey-next-btn {
+.sh-journey-grad-banner {
   position: absolute;
   bottom: 16px;
+  left: 16px;
   right: 16px;
-  background: #111827;
+  background: rgba(225, 29, 72, 0.94);
   color: #ffffff;
-  padding: 9px 18px;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
-  z-index: 4;
-  transition: background 0.2s ease;
-}
-
-.sh-journey-next-btn:hover {
-  background: #e11d48;
-}
-
-/* About / Founder Split Section */
-.sh-about-grid {
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 44px;
-  align-items: center;
-}
-
-.sh-eyebrow {
-  display: inline-block;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #e11d48;
-  margin-bottom: 8px;
-}
-
-.sh-section-title {
-  font-size: clamp(1.8rem, 3vw, 2.35rem);
-  font-weight: 800;
-  line-height: 1.18;
-  color: #111827;
-  margin-bottom: 14px;
-}
-
-.sh-quote-box {
-  background: #fff8f6;
-  border-left: 4px solid #e11d48;
+  padding: 12px 16px;
   border-radius: 14px;
-  padding: 18px 20px;
-  margin: 18px 0;
-}
-
-.sh-quote-text {
-  font-size: 0.98rem;
-  font-style: italic;
-  color: #1f2937;
-  line-height: 1.65;
-  margin-bottom: 8px;
-}
-
-.sh-founder-meta {
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: #be123c;
-}
-
-.sh-circle-showcase {
-  position: relative;
+  font-size: 0.9rem;
+  font-weight: 800;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 12px;
+  gap: 10px;
+  box-shadow: 0 10px 24px rgba(225, 29, 72, 0.3);
 }
 
-.sh-circle-photo-wrap {
-  width: 100%;
-  max-width: 400px;
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 10px solid #ffffff;
-  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.14);
+.sh-journey-detail-pane {
+  padding: 34px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
 }
 
-.sh-circle-photo-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* Indian Students Strip above Courses */
-.sh-students-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin: 26px 0 22px;
-}
-
-.sh-strip-photo-card {
-  border-radius: 18px;
-  overflow: hidden;
-  height: 210px;
-  position: relative;
-  border: 4px solid #ffffff;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09);
-  transition: transform 0.25s ease;
-}
-
-.sh-strip-photo-card:hover {
-  transform: translateY(-4px);
-}
-
-.sh-strip-photo-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.sh-strip-caption {
-  position: absolute;
-  inset: auto 10px 10px 10px;
-  background: rgba(17, 24, 39, 0.78);
-  color: #ffffff;
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 6px 12px;
-  border-radius: 8px;
-}
-
-/* Vibrant Color-Blocked Courses Showcase */
+/* CONNECTED KIDS BANNER + COLOR-BLOCKED COURSES (MATCHING REFERENCE) */
 .sh-courses-section {
-  background: #f9fafb;
+  background: #ffffff;
+}
+
+.sh-courses-showcase-wrapper {
+  margin-top: 28px;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.1);
+  border: 1px solid #e5e7eb;
+}
+
+.sh-kids-top-banner {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  height: 220px;
+}
+
+.sh-kids-top-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .sh-courses-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 20px;
+  gap: 0;
 }
 
 .sh-course-card {
-  border-radius: 20px;
-  padding: 22px 18px;
+  padding: 26px 20px;
   color: #ffffff;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 380px;
-  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.12);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  min-height: 365px;
+  transition: transform 0.25s ease;
 }
 
 .sh-course-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 18px 34px rgba(15, 23, 42, 0.18);
+  transform: translateY(-4px);
 }
 
 .sh-course-icon-circle {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
   background: rgba(255, 255, 255, 0.22);
   display: flex;
   align-items: center;
@@ -644,7 +575,7 @@
 .sh-course-cta-btn {
   width: 100%;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 999px;
   background: #ffffff;
   color: #111827;
   font-weight: 700;
@@ -660,9 +591,9 @@
   background: #f3f4f6;
 }
 
-/* Testimonials Section */
+/* TESTIMONIALS ("What Parents Say") */
 .sh-testimonials-section {
-  background: #ffffff;
+  background: #f3f4f6;
 }
 
 .sh-filter-pills {
@@ -677,7 +608,7 @@
   border-radius: 999px;
   font-size: 0.82rem;
   font-weight: 600;
-  background: #f3f4f6;
+  background: #ffffff;
   border: 1px solid #e5e7eb;
   color: #374151;
   transition: all 0.2s ease;
@@ -697,31 +628,30 @@
 }
 
 .sh-review-card {
-  background: #f9fafb;
+  background: #ffffff;
   border: 1px solid #e5e7eb;
-  border-radius: 18px;
+  border-radius: 16px;
   padding: 20px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 12px;
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  transition: transform 0.22s ease;
 }
 
 .sh-review-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.06);
-  background: #ffffff;
 }
 
-/* Green Full-Width Banner with Indian Classroom Background */
+/* GREEN FULL-WIDTH BANNER */
 .sh-green-banner {
   position: relative;
   color: #ffffff;
   text-align: center;
   padding: 76px 24px;
   overflow: hidden;
-  background: #3d9a30;
+  background: #57b847;
 }
 
 .sh-green-bg-photo {
@@ -729,61 +659,69 @@
   inset: 0;
   background-size: cover;
   background-position: center;
-  opacity: 0.22;
+  opacity: 0.18;
 }
 
 .sh-green-bg-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(72, 169, 66, 0.9) 0%, rgba(46, 125, 50, 0.92) 100%);
+  background: rgba(87, 184, 71, 0.88);
 }
 
-/* Simple 3-Column Bento Row */
-.sh-bento-grid {
+/* REFERENCE MOSAIC BENTO GRID (Yellow Left + Kids Photos + White + Wide Red) */
+.sh-mosaic-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 16px;
 }
 
-.sh-bento-card {
-  border-radius: 20px;
-  padding: 26px;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+.sh-mosaic-yellow {
+  background: #f5b82e;
+  color: #111827;
+  border-radius: 18px;
+  padding: 28px;
+  grid-row: span 2;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+}
+
+.sh-mosaic-photo {
+  border-radius: 18px;
   overflow: hidden;
+  height: 225px;
 }
 
-.sh-bento-photo-card {
-  padding: 0;
-  min-height: 260px;
-}
-
-.sh-bento-photo-card img {
+.sh-mosaic-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.sh-bento-yellow {
-  background: #f5b82e;
-  color: #111827;
+.sh-mosaic-white {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
 }
 
-.sh-bento-blue {
-  background: #2e86de;
-  color: #ffffff;
-}
-
-.sh-bento-red {
+.sh-mosaic-red {
   background: #e11d48;
   color: #ffffff;
+  border-radius: 18px;
+  padding: 28px;
   grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
-/* Gold Sign Up / Demo & Contact Us Section */
+/* GOLD SIGN UP / BOOK DEMO & CONTACT US */
 .sh-demo-section {
   background: #f5b82e;
   padding: 72px 24px;
@@ -791,7 +729,7 @@
 }
 
 .sh-demo-grid {
-  max-width: 1180px;
+  max-width: 1160px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 0.92fr 1.08fr;
@@ -873,7 +811,7 @@
   background: #ffffff;
 }
 
-/* Proper Multi-Column Academy Footer */
+/* PROPER 4-COLUMN FOOTER */
 .sh-footer {
   background: #111827;
   color: #d1d5db;
@@ -881,7 +819,7 @@
 }
 
 .sh-footer-grid {
-  max-width: 1180px;
+  max-width: 1160px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1.4fr 1fr 0.9fr 1.15fr;
@@ -922,7 +860,7 @@
 }
 
 .sh-footer-bottom {
-  max-width: 1180px;
+  max-width: 1160px;
   margin: 0 auto;
   padding-top: 20px;
   display: flex;
@@ -947,13 +885,21 @@
   .sh-nav-links {
     display: none;
   }
-  .sh-hero-grid,
+  .sh-hero-kids-row,
+  .sh-kids-top-banner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: auto;
+  }
+  .sh-kids-top-banner img {
+    height: 170px;
+  }
   .sh-about-grid,
-  .sh-demo-grid {
+  .sh-demo-grid,
+  .sh-journey-real-stage {
     grid-template-columns: 1fr;
   }
-  .sh-students-strip {
-    grid-template-columns: 1fr;
+  .sh-journey-photo-box {
+    min-height: 270px;
   }
   .sh-journey-steps-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -961,10 +907,12 @@
   .sh-reviews-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .sh-bento-grid {
+  .sh-mosaic-grid {
     grid-template-columns: 1fr;
   }
-  .sh-bento-red {
+  .sh-mosaic-yellow,
+  .sh-mosaic-red {
+    grid-row: auto;
     grid-column: span 1;
   }
 }
@@ -973,10 +921,8 @@
   .sh-courses-grid,
   .sh-reviews-grid,
   .sh-journey-steps-row,
-  .sh-footer-grid {
-    grid-template-columns: 1fr;
-  }
-  .sh-hero-stats {
+  .sh-footer-grid,
+  .sh-hero-kids-row {
     grid-template-columns: 1fr;
   }
   .sh-nav-inner {

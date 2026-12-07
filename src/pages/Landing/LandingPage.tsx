@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
+  Award,
   BookOpen,
   Building2,
   Calculator,
@@ -34,7 +35,6 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import { StudentJourney3D } from '../../components/3d/StudentJourney3D';
 import {
   ACADEMY_INFO,
   OFFICIAL_SPEAKHUB_COURSES,
@@ -70,26 +70,50 @@ const JOURNEY_STEPS = [
   {
     step: 1,
     title: 'Find Your Course',
-    desc: 'Pick Foundation, Abacus, Phonics, Junior Spoken, or Advance English for your goal.',
+    desc: 'Pick Foundation, Abacus, Phonics, Junior Spoken, or Advance English for your child or career.',
+    detail:
+      'Explore age-appropriate batches designed for young kids (4–14 yrs), school students, homemakers, and working professionals.',
     color: '#2e86de',
+    girlPhoto: indianGirlsWalk,
+    boyPhoto: indianBoySmile,
+    girlCaption: 'Exploring Speak Hub Academy courses with school friends',
+    boyCaption: 'Choosing the right course to build speaking confidence',
   },
   {
     step: 2,
     title: 'Submit Inquiry / Free Demo',
     desc: 'Select your preferred date and time slot online or at our Warje, Pune classroom.',
-    color: '#48a942',
+    detail:
+      'Pick a morning, evening, or Saturday slot in under a minute and our counselors confirm your free trial class.',
+    color: '#57b847',
+    girlPhoto: indianGirlsClass,
+    boyPhoto: indianClassroomSlates,
+    girlCaption: 'Joining a friendly Speak Hub classroom batch in Pune',
+    boyCaption: 'Ready with notebooks and slates for the demo batch',
   },
   {
     step: 3,
     title: 'Attend Free Demo Batch',
     desc: 'Meet Santosh Sir & our faculty, join speaking practice & Saturday fun activities.',
-    color: '#d97706',
+    detail:
+      'Practice speaking without fear through daily 20-minute conversations, phonics reading, abacus drills, and Saturday games.',
+    color: '#f5b82e',
+    girlPhoto: indianClassroomSlates,
+    boyPhoto: indianStudentsSmiling,
+    girlCaption: 'Practicing daily English speaking & reading with personal care',
+    boyCaption: 'Enjoying interactive practice sessions with classmates',
   },
   {
     step: 4,
     title: 'Master in English',
     desc: 'Graduate with fluent spoken English, clear pronunciation & full confidence!',
+    detail:
+      'Speak effortlessly with friends, teachers, parents, and in corporate interviews — proud Speak Hub Academy graduates!',
     color: '#e11d48',
+    girlPhoto: indianStudentsSmiling,
+    boyPhoto: indianStudentsSmiling,
+    girlCaption: 'Confident, fluent & smiling at Speak Hub Academy!',
+    boyCaption: 'Confident, fluent & smiling at Speak Hub Academy!',
   },
 ];
 
@@ -116,11 +140,11 @@ export const LandingPage: React.FC = () => {
   // Live courses merged with official 5 courses
   const [courses, setCourses] = useState<SpeakHubCourseCatalogItem[]>(OFFICIAL_SPEAKHUB_COURSES);
 
-  // Journey State: 4 Step Cards at top + BIG Girl/Boy walking & graduating below
+  // Journey State: 4 Step Cards at top + Real Kids Photo Showcase below
   const journeyRef = useRef<HTMLDivElement>(null);
-  const [activeStepIdx, setActiveStepIdx] = useState(0); // 0..3
+  const [activeStepIdx, setActiveStepIdx] = useState(0);
   const [manualLocked, setManualLocked] = useState(false);
-  const [learnerGender, setLearnerGender] = useState<'boy' | 'girl'>('girl');
+  const [learnerGender, setLearnerGender] = useState<'girl' | 'boy'>('girl');
 
   // Testimonials & Feedback State
   const [firebaseTestimonials, setFirebaseTestimonials] = useState<TestimonialItem[]>([]);
@@ -446,6 +470,12 @@ export const LandingPage: React.FC = () => {
   const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
   const calendarDays = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
+  const activeJourneyStep = JOURNEY_STEPS[activeStepIdx];
+  const activeStepPhoto =
+    learnerGender === 'girl' ? activeJourneyStep.girlPhoto : activeJourneyStep.boyPhoto;
+  const activeStepCaption =
+    learnerGender === 'girl' ? activeJourneyStep.girlCaption : activeJourneyStep.boyCaption;
+
   return (
     <div className="sh-landing-root">
       {/* PERMANENT FIXED HEADER */}
@@ -460,11 +490,11 @@ export const LandingPage: React.FC = () => {
           </Link>
 
           <nav className="sh-nav-links">
-            <button type="button" className="sh-nav-link" onClick={() => scrollToSection('journey')}>
-              Learning Steps
-            </button>
             <button type="button" className="sh-nav-link" onClick={() => scrollToSection('about')}>
               About
+            </button>
+            <button type="button" className="sh-nav-link" onClick={() => scrollToSection('journey')}>
+              Learning Steps
             </button>
             <button type="button" className="sh-nav-link" onClick={() => scrollToSection('courses')}>
               Courses
@@ -493,200 +523,53 @@ export const LandingPage: React.FC = () => {
         </div>
       </header>
 
-      {/* SIMPLE HERO WITH AUTHENTIC INDIAN STUDENT PHOTOGRAPHY */}
+      {/* HERO SECTION MATCHING REFERENCE: CENTERED HEADLINE + REAL KIDS PHOTO ROW */}
       <section className="sh-hero">
-        <div
-          className="sh-hero-bg-photo"
-          style={{ backgroundImage: `url(${indianClassroomSlates})` }}
-        />
-        <div className="sh-hero-bg-overlay" />
-
-        <div className="sh-hero-grid">
-          <div>
-            <div className="sh-hero-kicker">
-              Warje-Malwadi, Pune &amp; Live Online Classes
-            </div>
-
-            <h1 className="sh-hero-title">
-              Overcome Fear. <br />
-              Speak English <span>Confidently.</span>
-            </h1>
-
-            <p className="sh-hero-subtitle">
-              Welcome to <strong>Speak Hub Academy</strong>, founded by{' '}
-              <strong>{ACADEMY_INFO.founderName}</strong> ({ACADEMY_INFO.founderCredentials}). Learn{' '}
-              <strong>Foundation, Abacus, Phonics, Junior Spoken &amp; Advance English</strong>{' '}
-              with personal attention and daily speaking practice.
-            </p>
-
-            <div className="sh-hero-cta-row">
-              <button
-                type="button"
-                className="sh-btn-green"
-                onClick={() => {
-                  setInquiryModeTab('demo');
-                  scrollToSection('contact-demo');
-                }}
-              >
-                <Calendar size={17} />
-                <span>Book a Free Demo</span>
-              </button>
-
-              <button
-                type="button"
-                className="sh-btn-red"
-                onClick={() => scrollToSection('courses')}
-              >
-                <span>View Our Courses</span>
-                <ChevronRight size={17} />
-              </button>
-
-              <a
-                href={ACADEMY_INFO.youtubeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="sh-btn-ghost"
-              >
-                <PlayCircle size={16} color="#e11d48" />
-                <span>YouTube Demos</span>
-              </a>
-            </div>
-
-            <div className="sh-hero-stats">
-              <div className="sh-stat-pill">
-                <strong>4.9 ★</strong>
-                <span>90+ Google Reviews</span>
-              </div>
-              <div className="sh-stat-pill">
-                <strong>5 Courses</strong>
-                <span>Kids to Corporate</span>
-              </div>
-              <div className="sh-stat-pill">
-                <strong>Online &amp; Offline</strong>
-                <span>Warje, Pune</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="sh-hero-photo-wrap">
-            <div className="sh-hero-photo-card">
-              <img
-                src={indianStudentsSmiling}
-                alt="Happy Indian students smiling in Speak Hub Academy classroom"
-              />
-              <div className="sh-hero-photo-caption">
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#111827' }}>
-                    Friendly Teachers &amp; Small Batches
-                  </div>
-                  <div style={{ fontSize: '0.8rem', color: '#6b7280' }}>
-                    Daily Spoken Practice • Phonics • Abacus
-                  </div>
-                </div>
-                <span
-                  style={{
-                    fontSize: '0.75rem',
-                    fontWeight: 700,
-                    padding: '5px 12px',
-                    borderRadius: '999px',
-                    background: '#dcfce7',
-                    color: '#166534',
-                  }}
-                >
-                  Free Demo
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* YOUR JOURNEY AT SPEAK HUB ACADEMY: 4 STEP CARDS AT TOP + BIG GIRL/BOY WALKING BELOW */}
-      <section id="journey" ref={journeyRef} className="sh-journey-section">
-        <div className="sh-container">
-          <div className="sh-journey-top-bar">
-            <div>
-              <span className="sh-eyebrow">HOW IT WORKS</span>
-              <h2 className="sh-section-title" style={{ marginBottom: '4px' }}>
-                Your Journey at Speak Hub Academy
-              </h2>
-              <p style={{ color: '#4b5563', fontSize: '0.96rem' }}>
-                Follow these 4 simple steps — click any step card below to see your progress from Day 1 to Graduation.
-              </p>
-            </div>
-
-            <div className="sh-gender-switch" role="group" aria-label="Choose learner character">
-              <button
-                type="button"
-                className={`sh-gender-btn ${learnerGender === 'girl' ? 'active-girl' : ''}`}
-                onClick={() => setLearnerGender('girl')}
-              >
-                👧 Girl Student
-              </button>
-              <button
-                type="button"
-                className={`sh-gender-btn ${learnerGender === 'boy' ? 'active-boy' : ''}`}
-                onClick={() => setLearnerGender('boy')}
-              >
-                👦 Boy Student
-              </button>
-            </div>
-          </div>
-
-          {/* 4 STEP CARDS AT THE TOP */}
-          <div className="sh-journey-steps-row">
-            {JOURNEY_STEPS.map((item, idx) => {
-              const isActive = idx === activeStepIdx;
-              return (
-                <button
-                  key={item.step}
-                  type="button"
-                  onClick={() => handleSelectJourneyStep(idx)}
-                  className={`sh-journey-step-card ${isActive ? 'is-active' : ''}`}
-                >
-                  <div className="sh-step-num" style={{ backgroundColor: item.color }}>
-                    <span>Step {item.step}</span>
-                  </div>
-                  <div style={{ fontWeight: 800, fontSize: '1rem', color: '#111827', marginBottom: '5px' }}>
-                    {item.title}
-                  </div>
-                  <div style={{ fontSize: '0.82rem', lineHeight: 1.5, color: '#4b5563' }}>
-                    {item.desc}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="sh-journey-progress-bar-wrap">
-            <div
-              className="sh-journey-progress-bar-fill"
-              style={{ width: `${((activeStepIdx + 1) / 4) * 100}%` }}
-            />
-          </div>
-
-          {/* BIG ANIMATED GIRL/BOY WALKING TO SPEAK HUB ACADEMY & GRADUATING */}
-          <div className="sh-journey-stage-box">
-            <div className="sh-journey-stage-caption">
-              {activeStepIdx === 3
-                ? '🎓 Step 4: Graduated at Speak Hub Academy — Master in English!'
-                : `Step ${activeStepIdx + 1} of 4: ${JOURNEY_STEPS[activeStepIdx].title}`}
-            </div>
-
-            <StudentJourney3D activeStep={activeStepIdx} gender={learnerGender} />
-
+        <div className="sh-hero-inner">
+          <h1 className="sh-hero-title">Speak Hub Academy</h1>
+          <p className="sh-hero-subtitle">
+            Offline &amp; Online Spoken English, Phonics, Abacus, Junior Spoken &amp; Interview
+            Preparation Classes in <strong>Warje-Malwadi, Pune</strong>. Founded by{' '}
+            <strong>{ACADEMY_INFO.founderName}</strong> ({ACADEMY_INFO.founderCredentials}).
+          </p>
+          <div className="sh-hero-cta-row">
             <button
               type="button"
-              className="sh-journey-next-btn"
-              onClick={() => handleSelectJourneyStep((activeStepIdx + 1) % 4)}
+              className="sh-btn-green"
+              onClick={() => {
+                setInquiryModeTab('demo');
+                scrollToSection('contact-demo');
+              }}
             >
-              {activeStepIdx === 3 ? 'Replay Step 1 →' : `Next: Step ${activeStepIdx + 2} →`}
+              Book Free Demo
+            </button>
+            <button
+              type="button"
+              className="sh-btn-ghost"
+              onClick={() => scrollToSection('courses')}
+            >
+              Explore 5 Courses
             </button>
           </div>
         </div>
+
+        <div className="sh-hero-kids-row">
+          <div className="sh-hero-kid-card">
+            <img src={indianGirlsWalk} alt="Indian schoolgirls with backpacks smiling together" />
+          </div>
+          <div className="sh-hero-kid-card">
+            <img src={indianStudentsSmiling} alt="Happy Indian school kids smiling in class" />
+          </div>
+          <div className="sh-hero-kid-card">
+            <img src={indianBoySmile} alt="Smiling Indian schoolboy at desk" />
+          </div>
+          <div className="sh-hero-kid-card">
+            <img src={indianGirlsClass} alt="Indian schoolgirls learning together in classroom" />
+          </div>
+        </div>
       </section>
 
-      {/* ABOUT & FOUNDER SECTION */}
+      {/* SECTION 2: ABOUT + CIRCULAR KIDS PHOTO (MATCHING REFERENCE) */}
       <section id="about" className="sh-section">
         <div className="sh-container sh-about-grid">
           <div>
@@ -737,101 +620,231 @@ export const LandingPage: React.FC = () => {
           <div className="sh-circle-showcase">
             <div className="sh-circle-photo-wrap">
               <img
-                src={indianGirlsWalk}
-                alt="Confident Indian school students smiling together"
+                src={indianStudentsSmiling}
+                alt="Happy Indian children smiling in Speak Hub classroom"
               />
             </div>
           </div>
         </div>
       </section>
 
-      {/* INDIAN STUDENTS PHOTO BANNER + COLOR-BLOCKED COURSES */}
+      {/* YOUR JOURNEY AT SPEAK HUB ACADEMY: 4 STEP CARDS AT TOP + REAL PHOTO BELOW (NO CARTOON) */}
+      <section id="journey" ref={journeyRef} className="sh-journey-section">
+        <div className="sh-container">
+          <div className="sh-journey-top-bar">
+            <div>
+              <span className="sh-eyebrow">HOW IT WORKS</span>
+              <h2 className="sh-section-title" style={{ marginBottom: '4px' }}>
+                Your Journey at Speak Hub Academy
+              </h2>
+              <p style={{ color: '#4b5563', fontSize: '0.96rem' }}>
+                4 simple steps from joining your first demo to speaking English fluently. Click any step card to explore.
+              </p>
+            </div>
+
+            <div className="sh-gender-switch" role="group" aria-label="Choose learner view">
+              <button
+                type="button"
+                className={`sh-gender-btn ${learnerGender === 'girl' ? 'active-girl' : ''}`}
+                onClick={() => setLearnerGender('girl')}
+              >
+                👧 Girl Student
+              </button>
+              <button
+                type="button"
+                className={`sh-gender-btn ${learnerGender === 'boy' ? 'active-boy' : ''}`}
+                onClick={() => setLearnerGender('boy')}
+              >
+                👦 Boy Student
+              </button>
+            </div>
+          </div>
+
+          {/* 4 STEP CARDS AT THE TOP */}
+          <div className="sh-journey-steps-row">
+            {JOURNEY_STEPS.map((item, idx) => {
+              const isActive = idx === activeStepIdx;
+              return (
+                <button
+                  key={item.step}
+                  type="button"
+                  onClick={() => handleSelectJourneyStep(idx)}
+                  className={`sh-journey-step-card ${isActive ? 'is-active' : ''}`}
+                >
+                  <div className="sh-step-num" style={{ backgroundColor: item.color }}>
+                    <span>Step {item.step}</span>
+                  </div>
+                  <div style={{ fontWeight: 800, fontSize: '1rem', color: '#111827', marginBottom: '5px' }}>
+                    {item.title}
+                  </div>
+                  <div style={{ fontSize: '0.82rem', lineHeight: 1.5, color: '#4b5563' }}>
+                    {item.desc}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="sh-journey-progress-bar-wrap">
+            <div
+              className="sh-journey-progress-bar-fill"
+              style={{ width: `${((activeStepIdx + 1) / 4) * 100}%` }}
+            />
+          </div>
+
+          {/* REAL KIDS PHOTO STAGE BELOW (BIG, CLEAR, NO CARTOONS) */}
+          <div className="sh-journey-real-stage">
+            <div className="sh-journey-photo-box">
+              <img src={activeStepPhoto} alt={activeStepCaption} />
+              <div className="sh-journey-school-badge">
+                Speak Hub Academy • Step {activeJourneyStep.step} of 4
+              </div>
+              {activeStepIdx === 3 && (
+                <div className="sh-journey-grad-banner">
+                  <GraduationCap size={22} />
+                  <span>Mastered English &amp; Graduated with Confidence at Speak Hub Academy!</span>
+                </div>
+              )}
+            </div>
+
+            <div className="sh-journey-detail-pane">
+              <div>
+                <div
+                  className="sh-step-num"
+                  style={{ backgroundColor: activeJourneyStep.color, marginBottom: '12px' }}
+                >
+                  Step {activeJourneyStep.step} • {activeJourneyStep.title}
+                </div>
+                <h3 style={{ fontSize: '1.55rem', fontWeight: 800, color: '#111827', marginBottom: '12px' }}>
+                  {activeStepCaption}
+                </h3>
+                <p style={{ fontSize: '0.96rem', lineHeight: 1.68, color: '#4b5563', marginBottom: '16px' }}>
+                  {activeJourneyStep.detail}
+                </p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                  {['Foundation', 'Abacus', 'Phonics', 'Junior Spoken', 'Advance English'].map((tag) => (
+                    <span
+                      key={tag}
+                      style={{
+                        fontSize: '0.76rem',
+                        fontWeight: 700,
+                        padding: '5px 11px',
+                        borderRadius: '999px',
+                        background: '#f3f4f6',
+                        color: '#374151',
+                      }}
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="sh-btn-red"
+                  onClick={() => handleSelectJourneyStep((activeStepIdx + 1) % 4)}
+                >
+                  {activeStepIdx === 3 ? 'Start Again (Step 1) →' : `Next: Step ${activeStepIdx + 2} →`}
+                </button>
+                <button
+                  type="button"
+                  className="sh-btn-green"
+                  onClick={() => {
+                    setInquiryModeTab('demo');
+                    scrollToSection('contact-demo');
+                  }}
+                >
+                  Book Free Demo
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CONNECTED KIDS PHOTO STRIP + 5 COLOR-BLOCKED COURSE CARDS (MATCHING REFERENCE) */}
       <section id="courses" className="sh-section sh-courses-section">
         <div className="sh-container">
           <div style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto' }}>
-            <span className="sh-eyebrow">OUR COURSES</span>
+            <span className="sh-eyebrow">OUR 5 SPECIALIZED COURSES</span>
             <h2 className="sh-section-title">
               Courses Designed for Every Age &amp; Goal
             </h2>
             <p style={{ color: '#4b5563', fontSize: '0.98rem' }}>
-              From kids learning Phonics &amp; Abacus to adults mastering fluent Spoken English &amp;
-              corporate interviews.
+              Foundation, Abacus, Phonics, Junior Spoken &amp; Advance English — Offline in Warje,
+              Pune &amp; Online Live.
             </p>
           </div>
 
-          <div className="sh-students-strip">
-            <div className="sh-strip-photo-card">
-              <img src={indianGirlsClass} alt="Indian schoolgirls studying in classroom" />
-              <div className="sh-strip-caption">Friendly Classroom Batches</div>
+          <div className="sh-courses-showcase-wrapper">
+            <div className="sh-kids-top-banner">
+              <img src={indianStudentsSmiling} alt="Smiling Indian school kids in class" />
+              <img src={indianGirlsClass} alt="Indian schoolgirls studying together" />
+              <img src={indianBoySmile} alt="Smiling Indian boy student in uniform" />
+              <img src={indianClassroomSlates} alt="Indian kids learning with notebooks" />
             </div>
-            <div className="sh-strip-photo-card">
-              <img src={indianBoySmile} alt="Smiling Indian schoolboy at desk" />
-              <div className="sh-strip-caption">Phonics, Abacus &amp; Junior Spoken</div>
-            </div>
-            <div className="sh-strip-photo-card">
-              <img src={indianClassroomSlates} alt="Indian students practicing with slates and notebooks" />
-              <div className="sh-strip-caption">Daily Practice &amp; Personal Attention</div>
-            </div>
-          </div>
 
-          <div className="sh-courses-grid">
-            {courses.map((course) => (
-              <div
-                key={course.slug}
-                className="sh-course-card"
-                style={{ background: course.cardGradient }}
-              >
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div className="sh-course-icon-circle">{getCourseIcon(course.iconKey)}</div>
-                    <span
-                      style={{
-                        fontSize: '0.7rem',
-                        fontWeight: 700,
-                        padding: '4px 10px',
-                        borderRadius: '999px',
-                        background: 'rgba(255,255,255,0.2)',
-                      }}
+            <div className="sh-courses-grid">
+              {courses.map((course) => (
+                <div
+                  key={course.slug}
+                  className="sh-course-card"
+                  style={{ background: course.cardGradient }}
+                >
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div className="sh-course-icon-circle">{getCourseIcon(course.iconKey)}</div>
+                      <span
+                        style={{
+                          fontSize: '0.68rem',
+                          fontWeight: 700,
+                          padding: '4px 9px',
+                          borderRadius: '999px',
+                          background: 'rgba(255,255,255,0.2)',
+                        }}
+                      >
+                        {course.ageGroup}
+                      </span>
+                    </div>
+
+                    <h3 className="sh-course-title">{course.shortTitle}</h3>
+                    <div style={{ fontSize: '0.78rem', fontWeight: 700, opacity: 0.92, marginBottom: '10px' }}>
+                      {course.courseName}
+                    </div>
+                    <p className="sh-course-desc">{course.tagline}</p>
+
+                    <ul className="sh-course-highlights">
+                      {course.highlights.slice(0, 3).map((hl) => (
+                        <li key={hl}>
+                          <CheckCircle2 size={13} style={{ flexShrink: 0, marginTop: '2px' }} />
+                          <span>{hl}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="sh-course-footer">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', fontWeight: 700 }}>
+                      <span>{course.duration}</span>
+                      <span>{course.modeLabel}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="sh-course-cta-btn"
+                      onClick={() => handleBookCourse(course)}
                     >
-                      {course.ageGroup}
-                    </span>
+                      <span>Book Free Demo</span>
+                      <ChevronRight size={15} />
+                    </button>
                   </div>
-
-                  <h3 className="sh-course-title">{course.shortTitle}</h3>
-                  <div style={{ fontSize: '0.78rem', fontWeight: 700, opacity: 0.92, marginBottom: '10px' }}>
-                    {course.courseName}
-                  </div>
-                  <p className="sh-course-desc">{course.tagline}</p>
-
-                  <ul className="sh-course-highlights">
-                    {course.highlights.slice(0, 3).map((hl) => (
-                      <li key={hl}>
-                        <CheckCircle2 size={13} style={{ flexShrink: 0, marginTop: '2px' }} />
-                        <span>{hl}</span>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
-
-                <div className="sh-course-footer">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', fontWeight: 700 }}>
-                    <span>{course.duration}</span>
-                    <span>{course.modeLabel}</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="sh-course-cta-btn"
-                    onClick={() => handleBookCourse(course)}
-                  >
-                    <span>Book Free Demo</span>
-                    <ChevronRight size={15} />
-                  </button>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
-          <div style={{ textAlign: 'center', marginTop: '32px' }}>
+          <div style={{ textAlign: 'center', marginTop: '30px' }}>
             <button
               type="button"
               className="sh-btn-red"
@@ -1089,7 +1102,7 @@ export const LandingPage: React.FC = () => {
                           width: '38px',
                           height: '38px',
                           borderRadius: '50%',
-                          background: rev.source === 'website_feedback' ? '#48a942' : '#e11d48',
+                          background: rev.source === 'website_feedback' ? '#57b847' : '#e11d48',
                           color: '#ffffff',
                           display: 'flex',
                           alignItems: 'center',
@@ -1142,7 +1155,7 @@ export const LandingPage: React.FC = () => {
                         marginTop: '8px',
                         fontSize: '0.8rem',
                         color: '#4b5563',
-                        background: '#ffffff',
+                        background: '#f8fafc',
                         padding: '8px 10px',
                         borderRadius: '8px',
                         borderLeft: '3px solid #2e86de',
@@ -1198,7 +1211,37 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* GREEN FULL-WIDTH BANNER WITH INDIAN CLASSROOM PHOTO BACKGROUND */}
+      {/* SATURDAY ACTIVITIES + CIRCULAR KIDS PHOTO (MATCHING REFERENCE) */}
+      <section className="sh-section">
+        <div className="sh-container sh-about-grid">
+          <div>
+            <span className="sh-eyebrow">OUR SCHOOL ACTIVITIES</span>
+            <h2 className="sh-section-title">Saturday Games, Reading &amp; Debates</h2>
+            <p style={{ color: '#4b5563', lineHeight: 1.7, marginBottom: '20px' }}>
+              Every Saturday we host creative English games, group discussions, debates, and
+              vocabulary quizzes so children and young adults practice English joyfully with friends
+              and build real stage confidence.
+            </p>
+            <button
+              type="button"
+              className="sh-btn-green"
+              onClick={() => scrollToSection('contact-demo')}
+            >
+              Join Saturday Demo
+            </button>
+          </div>
+          <div className="sh-circle-showcase">
+            <div className="sh-circle-photo-wrap">
+              <img
+                src={indianClassroomSlates}
+                alt="Indian kids practicing with slates and notebooks in class"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* GREEN FULL-WIDTH BANNER */}
       <section className="sh-green-banner">
         <div
           className="sh-green-bg-photo"
@@ -1246,55 +1289,61 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* SIMPLE CLASSROOM & YOUTUBE HIGHLIGHTS */}
+      {/* REFERENCE MOSAIC BENTO GRID WITH KIDS PHOTOS */}
       <section className="sh-section">
         <div className="sh-container">
-          <div className="sh-bento-grid">
-            <div className="sh-bento-card sh-bento-yellow">
+          <div className="sh-mosaic-grid">
+            <div className="sh-mosaic-yellow">
               <div>
-                <Users size={28} style={{ marginBottom: '12px' }} />
-                <h3 style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: '10px' }}>
-                  Training is Everything
-                </h3>
-                <p style={{ fontSize: '0.92rem', lineHeight: 1.6 }}>
-                  Every Saturday activity games, quizzes, debates, group discussions, and 20-minute
-                  live speaking practice make English natural and fun.
-                </p>
-              </div>
-              <div style={{ marginTop: '18px', fontWeight: 700, fontSize: '0.84rem' }}>
-                Weekly Saturday Activity Club
-              </div>
-            </div>
-
-            <div className="sh-bento-card sh-bento-photo-card">
-              <img src={indianBoySmile} alt="Smiling Indian student in Speak Hub Academy class" />
-            </div>
-
-            <div className="sh-bento-card sh-bento-blue">
-              <div>
-                <BookOpen size={28} style={{ marginBottom: '12px' }} />
-                <h3 style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: '10px' }}>
-                  Education is the Key to Success
-                </h3>
-                <p style={{ fontSize: '0.92rem', lineHeight: 1.6, opacity: 0.95 }}>
-                  Easy Marathi + English notes so even complete beginners start speaking sentences
-                  within their very first week.
-                </p>
-              </div>
-              <div style={{ marginTop: '18px', fontWeight: 700, fontSize: '0.84rem' }}>
-                Personal 1-on-1 Guidance
-              </div>
-            </div>
-
-            <div className="sh-bento-card sh-bento-red">
-              <div>
-                <PlayCircle size={28} style={{ marginBottom: '12px' }} />
+                <Users size={30} style={{ marginBottom: '12px' }} />
                 <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '10px' }}>
-                  Personal Assessment &amp; YouTube Masterclasses
+                  Training is everything
                 </h3>
-                <p style={{ fontSize: '0.92rem', lineHeight: 1.6, opacity: 0.95, marginBottom: '16px' }}>
-                  Regular oral &amp; written tests, pronunciation guidance, and free sample video
-                  lessons on <strong>{ACADEMY_INFO.youtubeHandle}</strong>.
+                <p style={{ fontSize: '0.92rem', lineHeight: 1.65 }}>
+                  Daily 20-minute live conversation practice, Saturday games, quizzes, debates, and
+                  group discussions help every student speak smoothly without hesitation.
+                </p>
+              </div>
+              <div style={{ marginTop: '18px', fontWeight: 700, fontSize: '0.84rem' }}>
+                Daily Practice Batches
+              </div>
+            </div>
+
+            <div className="sh-mosaic-photo">
+              <img src={indianGirlsWalk} alt="Happy Indian schoolgirls with school bags" />
+            </div>
+
+            <div className="sh-mosaic-photo">
+              <img src={indianBoySmile} alt="Smiling Indian schoolboy in class" />
+            </div>
+
+            <div className="sh-mosaic-white">
+              <Award size={28} color="#e11d48" style={{ margin: '0 auto 10px' }} />
+              <h3 style={{ fontSize: '1.3rem', fontWeight: 800, marginBottom: '8px' }}>
+                Education is the key to success
+              </h3>
+              <p style={{ fontSize: '0.88rem', color: '#4b5563', lineHeight: 1.6 }}>
+                Easy Marathi + English notes and personal guidance for every student.
+              </p>
+            </div>
+
+            <div className="sh-mosaic-photo">
+              <img src={indianStudentsSmiling} alt="Smiling Indian kids in Speak Hub classroom" />
+            </div>
+
+            <div className="sh-mosaic-photo">
+              <img src={indianGirlsClass} alt="Indian schoolgirls studying together" />
+            </div>
+
+            <div className="sh-mosaic-red">
+              <div>
+                <PlayCircle size={28} style={{ marginBottom: '10px' }} />
+                <h3 style={{ fontSize: '1.38rem', fontWeight: 800, marginBottom: '8px' }}>
+                  Personal Assessment &amp; YouTube Demos
+                </h3>
+                <p style={{ fontSize: '0.9rem', lineHeight: 1.6, opacity: 0.95, marginBottom: '14px' }}>
+                  Regular oral &amp; written tests, pronunciation support, and free video lessons on{' '}
+                  <strong>{ACADEMY_INFO.youtubeHandle}</strong>.
                 </p>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '10px' }}>
                   {ACADEMY_INFO.youtubeVideos.map((vid) => (
@@ -1324,10 +1373,6 @@ export const LandingPage: React.FC = () => {
                   ))}
                 </div>
               </div>
-            </div>
-
-            <div className="sh-bento-card sh-bento-photo-card">
-              <img src={indianStudentsSmiling} alt="Happy Indian students smiling together" />
             </div>
           </div>
         </div>
@@ -1745,11 +1790,11 @@ export const LandingPage: React.FC = () => {
           <div>
             <h4 className="sh-footer-heading">Quick Links</h4>
             <div className="sh-footer-list">
-              <button type="button" className="sh-footer-link" onClick={() => scrollToSection('journey')}>
-                Learning Steps
-              </button>
               <button type="button" className="sh-footer-link" onClick={() => scrollToSection('about')}>
                 About Academy
+              </button>
+              <button type="button" className="sh-footer-link" onClick={() => scrollToSection('journey')}>
+                Learning Steps
               </button>
               <button type="button" className="sh-footer-link" onClick={() => scrollToSection('courses')}>
                 All Courses
