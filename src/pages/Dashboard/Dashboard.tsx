@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { collection, query, where, getDocs, getDoc, doc, onSnapshot } from 'firebase/firestore';
+import { collection, query, where, getDocs, getDoc, doc } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import { extractTimestamp, getRecordTimestamp } from '../../components/ui/DataTable';
+import { extractTimestamp } from '../../components/ui/DataTable';
+import { subscribeToMergedEnquiries } from '../../utils/enquiriesHelper';
 import { Users, GraduationCap, BookOpen, CalendarDays, Activity, UserPlus, Clock } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { Link } from 'react-router-dom';
@@ -115,11 +116,8 @@ const Dashboard: React.FC = () => {
       return;
     }
 
-    const unsubInquiries = onSnapshot(
-      collection(db, 'inquiries'),
-      (inqSnapshot) => {
-        const inqList = inqSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        inqList.sort((a, b) => getRecordTimestamp(b) - getRecordTimestamp(a));
+    const unsubInquiries = subscribeToMergedEnquiries(
+      (inqList) => {
         setRecentInquiries(inqList.slice(0, 5));
       },
       (err) => {

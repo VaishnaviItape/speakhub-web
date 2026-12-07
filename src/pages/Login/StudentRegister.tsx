@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { User, Phone, Mail, KeyRound, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, setDoc, addDoc, collection } from 'firebase/firestore';
+import { doc, setDoc, addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../../config/firebase';
 import logo from '../../assets/logo.png';
 import './Login.css';
@@ -83,6 +83,21 @@ const StudentRegister: React.FC = () => {
         batchIds: [],
         joiningDate: now,
         status: 'active'
+      });
+
+      // 3. Create entry in `inquiries` collection so it appears on Web Enquiries
+      await addDoc(collection(db, 'inquiries'), {
+        studentId: uid,
+        studentName: name.trim(),
+        phone: cleanMobile,
+        mobile: cleanMobile,
+        courseId: '',
+        courseName: 'Student Registration (Free Demo)',
+        notes: email.trim() ? `Registered via Web • Email: ${email.trim()}` : 'Registered via Web',
+        status: 'pending',
+        source: 'web_registration',
+        submittedAt: now.toISOString(),
+        createdAt: serverTimestamp(),
       });
 
       // Navigate to student portal

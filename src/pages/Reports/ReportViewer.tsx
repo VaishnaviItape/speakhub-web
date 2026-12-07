@@ -4,6 +4,7 @@ import { db } from '../../config/firebase';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import DataTable from '../../components/ui/DataTable';
 import { getReportById, type ReportDefinition } from './ReportConfig';
+import { fetchMergedEnquiries } from '../../utils/enquiriesHelper';
 import { ChevronLeft } from 'lucide-react';
 
 const ReportViewer: React.FC = () => {
@@ -27,6 +28,22 @@ const ReportViewer: React.FC = () => {
   const fetchReportData = async (def: ReportDefinition) => {
     setIsLoading(true);
     try {
+      if (def.collection === 'inquiries') {
+        let items = await fetchMergedEnquiries();
+        if (def.filters && def.filters.length > 0) {
+          items = items.filter((item: any) =>
+            def.filters!.every((f) => {
+              if (f.operator === '==') return item[f.field] === f.value;
+              if (f.operator === '!=') return item[f.field] !== f.value;
+              if (f.operator === 'in' && Array.isArray(f.value)) return f.value.includes(item[f.field]);
+              return true;
+            })
+          );
+        }
+        setData(items);
+        return;
+      }
+
       let q = query(collection(db, def.collection));
       
       // Apply filters if any
