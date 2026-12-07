@@ -45,7 +45,7 @@ service cloud.firestore {
 
     // --- COURSES & SUBJECTS ---
     match /courses/{courseId} {
-      allow read: if isSignedIn();
+      allow read: if true;
       allow write: if isAdmin();
     }
 
@@ -114,8 +114,14 @@ service cloud.firestore {
     // --- INQUIRIES / ENQUIRIES ---
     match /inquiries/{inquiryId} {
       allow read: if isSignedIn();
-      allow create: if isSignedIn();
+      allow create: if true;
       allow update, delete: if isAdmin() || isTeacher();
+    }
+
+    // --- TESTIMONIALS / PUBLIC FEEDBACK ---
+    match /testimonials/{testimonialId} {
+      allow read, create: if true;
+      allow update, delete: if isAdmin();
     }
 
     // --- CONTENT VIEWS & ANALYTICS ---

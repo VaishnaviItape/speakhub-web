@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Menu, Search, Sun, Moon, X, ArrowRight, CornerDownLeft } from 'lucide-react';
+import { useNavigate, Link } from 'react-router-dom';
+import { Menu, Search, Sun, Moon, X, ArrowRight, CornerDownLeft, Globe } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSidebarSearch } from '../../contexts/SidebarSearchContext';
 import { MENU_GROUPS, type MenuItem } from './menuConfig';
@@ -240,6 +240,15 @@ const Header: React.FC = () => {
       </div>
 
       <div className="header-right">
+        <Link
+          to="/"
+          className="btn btn-outline"
+          style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '999px' }}
+          title="Open Speak Hub 3D Public Website"
+        >
+          <Globe size={14} />
+          <span>3D Website</span>
+        </Link>
         <button className="icon-btn" onClick={toggleDarkMode} title="Toggle theme">
           {isDarkMode ? <Sun size={20} className="text-muted" /> : <Moon size={20} className="text-muted" />}
         </button>

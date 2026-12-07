@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Globe, Building2, CreditCard, CheckCircle2 } from 'lucide-react';
+import { Plus, Globe, Building2, CreditCard, CheckCircle2, Sparkles } from 'lucide-react';
 import Input from '../../components/forms/Input';
 import Select from '../../components/forms/Select';
 import Modal from '../../components/ui/Modal';
@@ -8,6 +8,7 @@ import type { Course } from '../../types/models';
 import { db } from '../../config/firebase';
 import { collection, query, getDocs, addDoc, updateDoc, doc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { validateName, validatePositiveNumber } from '../../utils/validation';
+import { OFFICIAL_SPEAKHUB_COURSES } from '../../data/speakHubCatalog';
 import '../../components/ui/TableStyles.css';
 
 const Courses: React.FC = () => {
@@ -32,9 +33,60 @@ const Courses: React.FC = () => {
   const [demoVideoUrl, setDemoVideoUrl] = useState('https://youtube.com/@speakhubacademy?si=ZSnvnh5MzSqXPrpM');
   const [status, setStatus] = useState<'active' | 'inactive'>('active');
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [isSyncingOfficial, setIsSyncingOfficial] = useState(false);
 
   // Data
   const [courses, setCourses] = useState<Course[]>([]);
+
+  const handleSyncOfficialCourses = async () => {
+    setIsSyncingOfficial(true);
+    try {
+      const existingNames = new Set(
+        courses.map((c) => String(c.courseName || '').toLowerCase().trim())
+      );
+
+      let addedCount = 0;
+      for (const official of OFFICIAL_SPEAKHUB_COURSES) {
+        const alreadyExists = Array.from(existingNames).some(
+          (name) =>
+            name === official.courseName.toLowerCase() ||
+            name.includes(official.shortTitle.toLowerCase())
+        );
+        if (alreadyExists) continue;
+
+        await addDoc(collection(db, 'courses'), {
+          courseName: official.courseName,
+          description: official.description,
+          duration: official.duration,
+          mode: official.mode,
+          modeBadge: official.mode.toUpperCase(),
+          monthlyFee: official.monthlyFee,
+          offlineOneTimeFee: official.offlineOneTimeFee,
+          hasInstallments: official.hasInstallments,
+          offlineInstallmentFee: official.offlineInstallmentFee,
+          installmentsCount: official.installmentsCount,
+          installmentAmount: official.installmentAmount,
+          demoVideoUrl: official.demoVideoUrl,
+          status: 'active',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        addedCount++;
+      }
+
+      if (addedCount > 0) {
+        alert(`Added ${addedCount} official Speak Hub courses (Foundation, Abacus, Phonics, Junior Spoken, Advance English) to Firestore!`);
+        fetchCourses();
+      } else {
+        alert('All 5 official Speak Hub courses are already present in Course Master.');
+      }
+    } catch (err) {
+      console.error('Error syncing official courses:', err);
+      alert('Failed to sync official courses.');
+    } finally {
+      setIsSyncingOfficial(false);
+    }
+  };
 
   const fetchCourses = async () => {
     try {
@@ -307,10 +359,22 @@ const Courses: React.FC = () => {
             <span>Dashboard</span> <span className="separator">/</span> <span className="current">Course Master</span>
           </div>
         </div>
-        <button className="btn btn-primary" onClick={() => { resetForm(); setIsModalOpen(true); }}>
-          <Plus size={16} />
-          Add Course
-        </button>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={handleSyncOfficialCourses}
+            disabled={isSyncingOfficial}
+            title="Add Foundation, Abacus, Phonics, Junior Spoken & Advance English to Firestore"
+          >
+            <Sparkles size={16} />
+            {isSyncingOfficial ? 'Syncing...' : 'Sync 5 Official Courses'}
+          </button>
+          <button className="btn btn-primary" onClick={() => { resetForm(); setIsModalOpen(true); }}>
+            <Plus size={16} />
+            Add Course
+          </button>
+        </div>
       </div>
 
       <DataTable 

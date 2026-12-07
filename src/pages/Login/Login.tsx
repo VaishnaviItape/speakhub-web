@@ -131,6 +131,11 @@ const Login: React.FC = () => {
         </form>
 
         <div className="login-footer">
+          <p style={{ marginBottom: '8px' }}>
+            <Link to="/" className="login-footer-link">
+              ← Back to Speak Hub 3D Website
+            </Link>
+          </p>
           <p>
             New deployment?{' '}
             <Link to="/register-admin" className="login-footer-link">

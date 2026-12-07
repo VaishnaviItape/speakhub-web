@@ -72,19 +72,96 @@ async function seedData() {
     createdAt: Timestamp.now()
   });
 
-  // 2. Create Course
-  console.log("Creating Course...");
-  const courseRef = await addDoc(collection(db, "courses"), {
-    courseName: "Spoken English Masterclass",
-    description: "Learn fluent English in 3 months with interactive sessions.",
-    duration: "3 Months",
-    monthlyFee: 1500,
-    modeBadge: "HYBRID",
-    demoVideoUrl: "https://youtube.com/@speakhubacademy",
-    status: "active",
-    createdAt: Timestamp.now()
-  });
-  const courseId = courseRef.id;
+  // 2. Create Official 5 Courses
+  console.log("Creating Speak Hub Official Courses...");
+  const officialCourses = [
+    {
+      courseName: "Foundation - Spoken English",
+      description: "Build strong English grammar, Present To Be & Tenses, bilingual Marathi-to-English notes, and daily speaking practice.",
+      duration: "3 Months",
+      mode: "online",
+      monthlyFee: 1000,
+      offlineOneTimeFee: 4000,
+      hasInstallments: true,
+      offlineInstallmentFee: 4000,
+      installmentsCount: 2,
+      installmentAmount: 2000,
+      modeBadge: "ONLINE & OFFLINE",
+      demoVideoUrl: "https://youtu.be/Uhg80b2TJVs?si=38ohmD_0kXfjgDhl",
+      status: "active",
+      createdAt: Timestamp.now()
+    },
+    {
+      courseName: "Abacus Mental Arithmetic",
+      description: "Boost mental math speed, concentration, memory, and love for numbers through visual Abacus training.",
+      duration: "Level-wise (3 Months / Level)",
+      mode: "offline",
+      monthlyFee: 800,
+      offlineOneTimeFee: 4000,
+      hasInstallments: true,
+      offlineInstallmentFee: 4000,
+      installmentsCount: 2,
+      installmentAmount: 2000,
+      modeBadge: "OFFLINE & ONLINE",
+      demoVideoUrl: "https://youtube.com/@speakhubacademy",
+      status: "active",
+      createdAt: Timestamp.now()
+    },
+    {
+      courseName: "Phonics (3 Levels)",
+      description: "3-level Phonics mastery helping kids read English fluently, blend letter sounds, and pronounce words accurately.",
+      duration: "3 Levels (6 Months)",
+      mode: "offline",
+      monthlyFee: 900,
+      offlineOneTimeFee: 4500,
+      hasInstallments: true,
+      offlineInstallmentFee: 4500,
+      installmentsCount: 2,
+      installmentAmount: 2250,
+      modeBadge: "OFFLINE & ONLINE",
+      demoVideoUrl: "https://youtu.be/nFfnnaJFV_U?si=ckhBwk4sW1mYbZQw",
+      status: "active",
+      createdAt: Timestamp.now()
+    },
+    {
+      courseName: "Junior Spoken English",
+      description: "Confident English speaking for school students with Saturday activity games, quizzes, and storytelling.",
+      duration: "3 Months",
+      mode: "offline",
+      monthlyFee: 900,
+      offlineOneTimeFee: 4000,
+      hasInstallments: true,
+      offlineInstallmentFee: 4000,
+      installmentsCount: 2,
+      installmentAmount: 2000,
+      modeBadge: "OFFLINE & ONLINE",
+      demoVideoUrl: "https://youtu.be/dA5qExik1Q4?si=IPRSxQibhLvupI1Q",
+      status: "active",
+      createdAt: Timestamp.now()
+    },
+    {
+      courseName: "Advance English & Interview Prep",
+      description: "Corporate communication, 20-min fluency, American vocabulary, Group Discussions, Debates, and Interview preparation.",
+      duration: "3 Months",
+      mode: "online",
+      monthlyFee: 1500,
+      offlineOneTimeFee: 5000,
+      hasInstallments: true,
+      offlineInstallmentFee: 5000,
+      installmentsCount: 2,
+      installmentAmount: 2500,
+      modeBadge: "ONLINE & OFFLINE",
+      demoVideoUrl: "https://youtu.be/Rax0DFWQ5qc?si=a6MQlguJSlIIbWol",
+      status: "active",
+      createdAt: Timestamp.now()
+    }
+  ];
+
+  let courseId = "";
+  for (const c of officialCourses) {
+    const cRef = await addDoc(collection(db, "courses"), c);
+    if (!courseId) courseId = cRef.id;
+  }
 
   // 3. Create Batch
   console.log("Creating Batch...");

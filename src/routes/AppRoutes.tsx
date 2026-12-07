@@ -7,6 +7,7 @@ import ProtectedRoute from '../components/layout/ProtectedRoute';
 import AdminLayout from '../layouts/AdminLayout/AdminLayout';
 
 // Auth & Public Pages
+import LandingPage from '../pages/Landing/LandingPage';
 import Login from '../pages/Login/Login';
 import ChangePassword from '../pages/Login/ChangePassword';
 import AdminSignup from '../pages/Login/AdminSignup';
@@ -88,9 +89,11 @@ const AppRoutes: React.FC = () => {
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       <Route path="/account-deletion" element={<PrivacyPolicy />} />
 
-      <Route path="/" element={
-        <Navigate to="/dashboard" replace />
-      } />
+      {/* Public 3D Speak Hub Academy Landing Website */}
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/home" element={<LandingPage />} />
+      <Route path="/contact" element={<LandingPage />} />
+      <Route path="/demo" element={<LandingPage />} />
       
       {/* Wrapper for all ADMIN/TEACHER authenticated routes */}
       <Route element={isAuthenticated && user?.role !== 'student' ? <AdminLayout /> : <Navigate to="/login" replace />}>
@@ -132,7 +135,7 @@ const AppRoutes: React.FC = () => {
       </Route>
 
       <Route path="/student/*" element={<Navigate to="/login" replace />} />
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 };

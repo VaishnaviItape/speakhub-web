@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { collection, query, where, getDocs, getDoc, doc } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { extractTimestamp } from '../../components/ui/DataTable';
-import { subscribeToMergedEnquiries } from '../../utils/enquiriesHelper';
+import { subscribeToMergedEnquiries, getInquirySourceMeta } from '../../utils/enquiriesHelper';
 import { Users, GraduationCap, BookOpen, CalendarDays, Activity, UserPlus, Clock } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { Link } from 'react-router-dom';
@@ -290,13 +290,29 @@ const Dashboard: React.FC = () => {
                         const studentName = String(inq.studentName || inq.name || 'Student').trim() || 'Student';
                         const statusVal = String(inq.status || 'pending').toLowerCase();
                         const ts = extractTimestamp(inq.createdAt || inq.submittedAt || inq.date);
+                        const srcMeta = getInquirySourceMeta(inq);
                         return (
                           <div key={inq.id} className="feed-item">
                             <div className="feed-item-icon bg-indigo-100 text-indigo-600">
                               {studentName.charAt(0).toUpperCase()}
                             </div>
                             <div className="feed-item-content">
-                              <h4>{studentName}</h4>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                                <h4>{studentName}</h4>
+                                <span
+                                  style={{
+                                    fontSize: '10px',
+                                    fontWeight: 700,
+                                    padding: '2px 7px',
+                                    borderRadius: '999px',
+                                    backgroundColor: srcMeta.badgeBg,
+                                    color: srcMeta.badgeColor,
+                                    border: `1px solid ${srcMeta.badgeBorder}`,
+                                  }}
+                                >
+                                  {srcMeta.shortLabel}
+                                </span>
+                              </div>
                               <p>{inq.courseName || inq.course || '-'}</p>
                             </div>
                             <div className="feed-item-right">

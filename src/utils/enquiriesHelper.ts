@@ -26,6 +26,12 @@ export interface InquiryRecord {
   notes: string;
   status: string;
   source?: string;
+  sourceChannel?: 'website' | 'mobile' | 'direct';
+  inquiryType?: string;
+  preferredMode?: string;
+  preferredDate?: string;
+  preferredTimeSlot?: string;
+  email?: string;
   sourceCollection?: 'inquiries' | 'enquiries' | 'registration';
   isSyntheticRegistration?: boolean;
   assignedBatchId?: string;
@@ -35,6 +41,96 @@ export interface InquiryRecord {
   timestamp?: any;
   date?: any;
 }
+
+export interface InquirySourceMeta {
+  channel: 'website' | 'mobile' | 'direct';
+  label: string;
+  shortLabel: string;
+  badgeBg: string;
+  badgeColor: string;
+  badgeBorder: string;
+}
+
+export const getInquirySourceMeta = (inquiry: Partial<InquiryRecord>): InquirySourceMeta => {
+  const src = String(inquiry.source || '').toLowerCase().trim();
+  const explicitChannel = String(inquiry.sourceChannel || '').toLowerCase().trim();
+  const explicitType = String(inquiry.inquiryType || '').trim();
+
+  if (src === 'website_demo' || (explicitChannel === 'website' && explicitType.toLowerCase().includes('demo'))) {
+    return {
+      channel: 'website',
+      label: 'Website • Free Demo',
+      shortLabel: 'Website Demo',
+      badgeBg: '#dcfce7',
+      badgeColor: '#15803d',
+      badgeBorder: '#86efac',
+    };
+  }
+
+  if (src === 'website_contact' || (explicitChannel === 'website' && explicitType.toLowerCase().includes('contact'))) {
+    return {
+      channel: 'website',
+      label: 'Website • Contact Us',
+      shortLabel: 'Website Contact',
+      badgeBg: '#dbeafe',
+      badgeColor: '#1d4ed8',
+      badgeBorder: '#93c5fd',
+    };
+  }
+
+  if (src.startsWith('website') || src.startsWith('web_') || explicitChannel === 'website') {
+    return {
+      channel: 'website',
+      label: explicitType || 'Website Inquiry',
+      shortLabel: 'Website',
+      badgeBg: '#dbeafe',
+      badgeColor: '#1d4ed8',
+      badgeBorder: '#93c5fd',
+    };
+  }
+
+  if (src === 'mobile_app') {
+    return {
+      channel: 'mobile',
+      label: 'Mobile App • Course',
+      shortLabel: 'Mobile App',
+      badgeBg: '#f3e8ff',
+      badgeColor: '#7e22ce',
+      badgeBorder: '#d8b4fe',
+    };
+  }
+
+  if (src === 'mobile_registration' || inquiry.isSyntheticRegistration) {
+    return {
+      channel: 'mobile',
+      label: 'Mobile App • Signup',
+      shortLabel: 'Mobile Signup',
+      badgeBg: '#ede9fe',
+      badgeColor: '#5b21b6',
+      badgeBorder: '#c4b5fd',
+    };
+  }
+
+  if (src.startsWith('mobile') || explicitChannel === 'mobile') {
+    return {
+      channel: 'mobile',
+      label: explicitType || 'Mobile App',
+      shortLabel: 'Mobile App',
+      badgeBg: '#f3e8ff',
+      badgeColor: '#7e22ce',
+      badgeBorder: '#d8b4fe',
+    };
+  }
+
+  return {
+    channel: 'direct',
+    label: explicitType || 'Direct / Portal',
+    shortLabel: 'Direct',
+    badgeBg: '#f1f5f9',
+    badgeColor: '#475569',
+    badgeBorder: '#cbd5e1',
+  };
+};
 
 export const normalizePhone10 = (val: any): string => {
   const digits = String(val || '').replace(/[^0-9]/g, '');
