@@ -154,6 +154,22 @@ async function seedData() {
       demoVideoUrl: "https://youtu.be/Rax0DFWQ5qc?si=a6MQlguJSlIIbWol",
       status: "active",
       createdAt: Timestamp.now()
+    },
+    {
+      courseName: "Vocabulary Building & Word Power",
+      description: "Daily themed vocabulary lists, American phrases, idioms, synonyms, pronunciation practice, and weekly word quizzes.",
+      duration: "2 Months",
+      mode: "online",
+      monthlyFee: 800,
+      offlineOneTimeFee: 3500,
+      hasInstallments: true,
+      offlineInstallmentFee: 3500,
+      installmentsCount: 2,
+      installmentAmount: 1750,
+      modeBadge: "ONLINE & OFFLINE",
+      demoVideoUrl: "https://youtube.com/@speakhubacademy",
+      status: "active",
+      createdAt: Timestamp.now()
     }
   ];
 

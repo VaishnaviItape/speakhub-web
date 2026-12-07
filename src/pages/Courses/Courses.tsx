@@ -75,10 +75,10 @@ const Courses: React.FC = () => {
       }
 
       if (addedCount > 0) {
-        alert(`Added ${addedCount} official Speak Hub courses (Foundation, Abacus, Phonics, Junior Spoken, Advance English) to Firestore!`);
+        alert(`Added ${addedCount} official Speak Hub courses (Foundation, Abacus, Phonics, Junior Spoken, Advance English, Vocabulary Building) to Firestore!`);
         fetchCourses();
       } else {
-        alert('All 5 official Speak Hub courses are already present in Course Master.');
+        alert('All 6 official Speak Hub courses are already present in Course Master.');
       }
     } catch (err) {
       console.error('Error syncing official courses:', err);
@@ -365,10 +365,10 @@ const Courses: React.FC = () => {
             className="btn btn-outline"
             onClick={handleSyncOfficialCourses}
             disabled={isSyncingOfficial}
-            title="Add Foundation, Abacus, Phonics, Junior Spoken & Advance English to Firestore"
+            title="Add Foundation, Abacus, Phonics, Junior Spoken, Advance English & Vocabulary Building to Firestore"
           >
             <Sparkles size={16} />
-            {isSyncingOfficial ? 'Syncing...' : 'Sync 5 Official Courses'}
+            {isSyncingOfficial ? 'Syncing...' : 'Sync 6 Official Courses'}
           </button>
           <button className="btn btn-primary" onClick={() => { resetForm(); setIsModalOpen(true); }}>
             <Plus size={16} />

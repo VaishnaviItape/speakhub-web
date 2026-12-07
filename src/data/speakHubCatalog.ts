@@ -19,7 +19,7 @@ export interface SpeakHubCourseCatalogItem {
   cardGradient: string;
   badgeBg: string;
   highlights: string[];
-  iconKey: 'foundation' | 'abacus' | 'phonics' | 'junior' | 'advance';
+  iconKey: 'foundation' | 'abacus' | 'phonics' | 'junior' | 'advance' | 'vocabulary';
 }
 
 export const ACADEMY_INFO = {
@@ -221,6 +221,35 @@ export const OFFICIAL_SPEAKHUB_COURSES: SpeakHubCourseCatalogItem[] = [
       'Grammar polishing & real-world corporate roleplays',
     ],
     iconKey: 'advance',
+  },
+  {
+    slug: 'vocabulary-building',
+    courseName: 'Vocabulary Building & Word Power',
+    shortTitle: 'Vocabulary Building',
+    tagline: 'Master daily English & American vocabulary, idioms & expressions',
+    description:
+      'Boost your spoken and written expression with structured daily word banks, Marathi-to-English meanings, idioms, phrasal verbs, synonyms, pronunciation practice, and weekly vocabulary quizzes.',
+    duration: '2 Months',
+    mode: 'online',
+    modeLabel: 'Online & Offline',
+    monthlyFee: 800,
+    offlineOneTimeFee: 3500,
+    hasInstallments: true,
+    offlineInstallmentFee: 3500,
+    installmentsCount: 2,
+    installmentAmount: 1750,
+    demoVideoUrl: 'https://youtube.com/@speakhubacademy?si=ZSnvnh5MzSqXPrpM',
+    ageGroup: 'Students & Adults',
+    accentColor: '#0D9488',
+    cardGradient: 'linear-gradient(145deg, #0D9488 0%, #0F766E 100%)',
+    badgeBg: '#CCFBF1',
+    highlights: [
+      'Daily themed vocabulary & Marathi-to-English word power',
+      'American phrases, idioms, synonyms & phrasal verbs',
+      'Accurate pronunciation & spelling confidence drills',
+      'Weekly word quizzes & Saturday speaking games',
+    ],
+    iconKey: 'vocabulary',
   },
 ];
 

@@ -13,6 +13,7 @@ import {
   Globe,
   GraduationCap,
   Heart,
+  Languages,
   Mail,
   MapPin,
   MessageSquarePlus,
@@ -70,7 +71,7 @@ const JOURNEY_STEPS = [
   {
     step: 1,
     title: 'Find Your Course',
-    desc: 'Pick Foundation, Abacus, Phonics, Junior Spoken, or Advance English for your child or career.',
+    desc: 'Pick Foundation, Abacus, Phonics, Junior Spoken, Advance English, or Vocabulary Building.',
     detail:
       'Explore age-appropriate batches designed for young kids (4–14 yrs), school students, homemakers, and working professionals.',
     color: '#2e86de',
@@ -131,6 +132,8 @@ const getCourseIcon = (key: SpeakHubCourseCatalogItem['iconKey']) => {
       return <Sparkles size={22} />;
     case 'advance':
       return <GraduationCap size={22} />;
+    case 'vocabulary':
+      return <Languages size={22} />;
   }
 };
 
@@ -528,8 +531,8 @@ export const LandingPage: React.FC = () => {
         <div className="sh-hero-inner">
           <h1 className="sh-hero-title">Speak Hub Academy</h1>
           <p className="sh-hero-subtitle">
-            Offline &amp; Online Spoken English, Phonics, Abacus, Junior Spoken &amp; Interview
-            Preparation Classes in <strong>Warje-Malwadi, Pune</strong>. Founded by{' '}
+            Offline &amp; Online Spoken English, Phonics, Abacus, Junior Spoken, Advance English &amp;
+            Vocabulary Building Classes in <strong>Warje-Malwadi, Pune</strong>. Founded by{' '}
             <strong>{ACADEMY_INFO.founderName}</strong> ({ACADEMY_INFO.founderCredentials}).
           </p>
           <div className="sh-hero-cta-row">
@@ -548,7 +551,7 @@ export const LandingPage: React.FC = () => {
               className="sh-btn-ghost"
               onClick={() => scrollToSection('courses')}
             >
-              Explore 5 Courses
+              Explore 6 Courses
             </button>
           </div>
         </div>
@@ -612,7 +615,7 @@ export const LandingPage: React.FC = () => {
               className="sh-btn-green"
               onClick={() => scrollToSection('courses')}
             >
-              <span>Explore Our 5 Courses</span>
+              <span>Explore Our 6 Courses</span>
               <ChevronRight size={17} />
             </button>
           </div>
@@ -722,7 +725,7 @@ export const LandingPage: React.FC = () => {
                   {activeJourneyStep.detail}
                 </p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                  {['Foundation', 'Abacus', 'Phonics', 'Junior Spoken', 'Advance English'].map((tag) => (
+                  {['Foundation', 'Abacus', 'Phonics', 'Junior Spoken', 'Advance English', 'Vocabulary Building'].map((tag) => (
                     <span
                       key={tag}
                       style={{
@@ -767,14 +770,14 @@ export const LandingPage: React.FC = () => {
       {/* CONNECTED KIDS PHOTO STRIP + 5 COLOR-BLOCKED COURSE CARDS (MATCHING REFERENCE) */}
       <section id="courses" className="sh-section sh-courses-section">
         <div className="sh-container">
-          <div style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto' }}>
-            <span className="sh-eyebrow">OUR 5 SPECIALIZED COURSES</span>
+          <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto' }}>
+            <span className="sh-eyebrow">OUR 6 SPECIALIZED COURSES</span>
             <h2 className="sh-section-title">
               Courses Designed for Every Age &amp; Goal
             </h2>
             <p style={{ color: '#4b5563', fontSize: '0.98rem' }}>
-              Foundation, Abacus, Phonics, Junior Spoken &amp; Advance English — Offline in Warje,
-              Pune &amp; Online Live.
+              Foundation, Abacus, Phonics, Junior Spoken, Advance English &amp; Vocabulary Building —
+              Offline in Warje, Pune &amp; Online Live.
             </p>
           </div>
 
@@ -972,7 +975,7 @@ export const LandingPage: React.FC = () => {
                       <option value="Phonics">Phonics</option>
                       <option value="Advance & Interview">Advance &amp; Interview</option>
                       <option value="Online Classes">Online Classes</option>
-                      <option value="Website Feedback">General / Junior Spoken</option>
+                      <option value="Website Feedback">Vocabulary Building / Junior Spoken</option>
                     </select>
                   </div>
                   <div>
@@ -1873,7 +1876,7 @@ export const LandingPage: React.FC = () => {
             © {new Date().getFullYear()} Speak Hub Academy. All rights reserved.
           </span>
           <span>
-            Spoken English • Phonics • Abacus • Junior Spoken • Advance English &amp; Interview Prep
+            Spoken English • Phonics • Abacus • Junior Spoken • Advance English • Vocabulary Building
           </span>
         </div>
       </footer>
