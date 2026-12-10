@@ -611,8 +611,9 @@ const Students: React.FC = () => {
         const nameChanged = firstName.trim().toLowerCase() !== oldNameFirst.toLowerCase();
         const dobChanged = dob !== oldDobDate;
         const phoneChanged = cleanPhone !== (existingStudent?.phone || existingStudent?.mobile || '').replace(/[^0-9]/g, '');
+        const passwordChangeRequested = nameChanged || dobChanged || phoneChanged;
 
-        if (nameChanged || dobChanged || phoneChanged || !existingStudent?.plainPassword) {
+        if (passwordChangeRequested) {
           const oldPhone = (existingStudent?.phone || existingStudent?.mobile || cleanPhone).replace(/[^0-9]/g, '');
           const oldAuthEmail = `${oldPhone}@speakhub.com`;
 
@@ -634,22 +635,25 @@ const Students: React.FC = () => {
           }
 
           if (signedInUser) {
+            let authEmailUpdated = authEmail === oldAuthEmail;
             try {
-              await updatePassword(signedInUser, newDefaultPassword);
               if (authEmail !== oldAuthEmail) {
-                try {
-                  await updateEmail(signedInUser, authEmail);
-                } catch (emailErr) {
-                  console.warn("Could not update auth email:", emailErr);
-                }
+                await updateEmail(signedInUser, authEmail);
+                authEmailUpdated = true;
               }
+              updates.uid = signedInUser.uid;
+              await updatePassword(signedInUser, newDefaultPassword);
               passwordUpdated = true;
             } catch (pErr) {
               console.warn("Could not update auth password:", pErr);
             } finally {
               await secondarySignOut(secondaryAuth);
             }
-          } else {
+            if (phoneChanged && !authEmailUpdated) {
+              alert('Could not update the student login email. Student details were not saved; please verify the new mobile number and try again.');
+              return;
+            }
+          } else if (phoneChanged) {
             try {
               const cred = await createUserWithEmailAndPassword(secondaryAuth, authEmail, newDefaultPassword);
               updates.uid = cred.user.uid;
@@ -660,8 +664,15 @@ const Students: React.FC = () => {
             }
           }
 
-          updates.plainPassword = newDefaultPassword;
-          updates.forcePasswordChange = true;
+          if (phoneChanged && !passwordUpdated) {
+            alert('Could not synchronize the student login with the new mobile number. Student details were not saved; the existing login remains unchanged.');
+            return;
+          }
+
+          if (passwordUpdated) {
+            updates.plainPassword = newDefaultPassword;
+            updates.forcePasswordChange = true;
+          }
         }
 
         const userRef = doc(db, 'users', editingId);
@@ -671,6 +682,8 @@ const Students: React.FC = () => {
 
         if (passwordUpdated) {
           alert(`Student Details & Password Updated Successfully!\n\nNew Login Credentials:\nPhone: ${phone}\nPassword: ${newDefaultPassword}`);
+        } else if (passwordChangeRequested) {
+          alert('Student details updated, but the password was not changed. The student must continue using their existing password.');
         } else {
           alert('Student Details Updated Successfully!');
         }

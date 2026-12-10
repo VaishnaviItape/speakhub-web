@@ -266,7 +266,7 @@ const Enquiries: React.FC = () => {
       if (matchedUserDocId && matchedUserData) {
         await updateDoc(doc(db, 'users', matchedUserDocId), {
           role: matchedUserData.role || 'student',
-          status: matchedUserData.status || 'active',
+          status: 'active',
           batchIds: Array.from(new Set([...(matchedUserData.batchIds || []), selectedBatch.documentId])),
           courseIds: Array.from(new Set([...(matchedUserData.courseIds || []), selectedBatch.courseId || ''].filter(Boolean))),
           batchId: matchedUserData.batchId || selectedBatch.documentId,
@@ -315,6 +315,9 @@ const Enquiries: React.FC = () => {
       setSelectedInquiry(null);
       setSelectedBatchId('');
       fetchInquiries();
+      if (selectedInquiry.source === 'mobile_registration') {
+        alert('Student approved and activated. They should log in with the password they created in the mobile app; approval does not change their password.');
+      }
     } catch (error) {
       console.error("Error assigning batch:", error);
       alert("Failed to assign batch.");
