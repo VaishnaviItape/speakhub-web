@@ -14,7 +14,8 @@ import {
   updatePassword, 
   updateEmail, 
   signOut as secondarySignOut,
-  deleteUser
+  deleteUser,
+  type User as FirebaseUser
 } from 'firebase/auth';
 import { secondaryAuth } from '../../config/secondaryFirebase';
 import { checkMobileExists } from '../../utils/phoneValidation';
@@ -83,6 +84,7 @@ const Students: React.FC = () => {
   const [parsedRows, setParsedRows] = useState<ParsedCsvStudent[]>([]);
   const [isUploadingBulk, setIsUploadingBulk] = useState(false);
   const [bulkUploadSummary, setBulkUploadSummary] = useState<string | null>(null);
+  const [bulkUploadHasFailures, setBulkUploadHasFailures] = useState(false);
 
   // Data
   const [students, setStudents] = useState<any[]>([]);
@@ -881,6 +883,7 @@ const Students: React.FC = () => {
     if (!file) return;
     setCsvFile(file);
     setBulkUploadSummary(null);
+    setBulkUploadHasFailures(false);
 
     const reader = new FileReader();
     reader.onload = (event) => {
@@ -900,8 +903,10 @@ const Students: React.FC = () => {
     setIsUploadingBulk(true);
     let successCount = 0;
     let failCount = 0;
+    const failures: string[] = [];
 
     for (const row of validRows) {
+      let authUserToCleanUp: FirebaseUser | null = null;
       try {
         const cleanPhone = row.phone;
         const authEmail = `${cleanPhone}@speakhub.com`;
@@ -929,25 +934,68 @@ const Students: React.FC = () => {
           createdAt: new Date()
         };
 
-        // Create Auth Account
+        let authUser: FirebaseUser;
         try {
           const cred = await createUserWithEmailAndPassword(secondaryAuth, authEmail, defaultPassword);
-          newStudentData.uid = cred.user.uid;
-          await setDoc(doc(db, 'users', cred.user.uid), newStudentData);
+          authUser = cred.user;
+          authUserToCleanUp = cred.user;
         } catch (authErr: any) {
-          const customId = `student_${cleanPhone}`;
-          await setDoc(doc(db, 'users', customId), newStudentData, { merge: true });
+          if (authErr.code !== 'auth/email-already-in-use') {
+            throw authErr;
+          }
+          const cred = await signInWithEmailAndPassword(secondaryAuth, authEmail, defaultPassword);
+          authUser = cred.user;
         }
 
+        newStudentData.uid = authUser.uid;
+        await setDoc(doc(db, 'users', authUser.uid), newStudentData);
+        authUserToCleanUp = null;
         successCount++;
+
+        const legacyRef = doc(db, 'users', `student_${cleanPhone}`);
+        if (legacyRef.id !== authUser.uid) {
+          try {
+            const legacySnap = await getDoc(legacyRef);
+            if (legacySnap.exists()) {
+              const legacyData = legacySnap.data();
+              const legacyPhone = String(legacyData.phone || legacyData.mobile || '').replace(/[^0-9]/g, '');
+              if (legacyData.role === 'student' && !legacyData.uid && legacyPhone === cleanPhone) {
+                await deleteDoc(legacyRef);
+              }
+            }
+          } catch (cleanupError) {
+            console.error(`Could not remove the legacy student profile for ${cleanPhone}:`, cleanupError);
+          }
+        }
       } catch (err) {
-        console.error("Failed to import student row:", row, err);
+        if (authUserToCleanUp) {
+          try {
+            await deleteUser(authUserToCleanUp);
+          } catch (cleanupError) {
+            console.error('Could not remove incomplete Firebase Auth account:', cleanupError);
+          }
+        }
+        const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+        console.error(`Failed to import student with phone ${row.phone}:`, err);
+        failures.push(`${row.phone}: ${errorMessage}`);
         failCount++;
+      } finally {
+        if (secondaryAuth.currentUser) {
+          try {
+            await secondarySignOut(secondaryAuth);
+          } catch (signOutError) {
+            console.error('Could not sign out of the secondary Firebase account:', signOutError);
+          }
+        }
       }
     }
 
     setIsUploadingBulk(false);
-    setBulkUploadSummary(`✅ Bulk Upload Complete! Successfully created ${successCount} student account(s). ${failCount > 0 ? `(${failCount} failed)` : ''}`);
+    setBulkUploadHasFailures(failCount > 0);
+    const failureDetails = failures.length > 0
+      ? ` Failed rows: ${failures.slice(0, 3).join('; ')}${failures.length > 3 ? '; ...' : ''}`
+      : '';
+    setBulkUploadSummary(`Bulk upload complete: ${successCount} account(s) created, ${failCount} failed.${failureDetails}`);
     fetchStudents();
   };
 
@@ -1326,7 +1374,7 @@ const Students: React.FC = () => {
             <button
               type="button"
               className="btn-bulk-upload"
-              onClick={() => { setCsvFile(null); setParsedRows([]); setBulkUploadSummary(null); setIsBulkModalOpen(true); }}
+              onClick={() => { setCsvFile(null); setParsedRows([]); setBulkUploadSummary(null); setBulkUploadHasFailures(false); setIsBulkModalOpen(true); }}
             >
               <Upload size={16} />
               Bulk CSV Upload
@@ -1812,7 +1860,15 @@ const Students: React.FC = () => {
           )}
 
           {bulkUploadSummary && (
-            <div style={{ backgroundColor: '#ecfdf5', border: '1px solid #a7f3d0', color: '#065f46', padding: '0.85rem', borderRadius: '12px', fontSize: '0.85rem', fontWeight: 700 }}>
+            <div style={{
+              backgroundColor: bulkUploadHasFailures ? '#fef2f2' : '#ecfdf5',
+              border: `1px solid ${bulkUploadHasFailures ? '#fecaca' : '#a7f3d0'}`,
+              color: bulkUploadHasFailures ? '#991b1b' : '#065f46',
+              padding: '0.85rem',
+              borderRadius: '12px',
+              fontSize: '0.85rem',
+              fontWeight: 700
+            }}>
               {bulkUploadSummary}
             </div>
           )}
