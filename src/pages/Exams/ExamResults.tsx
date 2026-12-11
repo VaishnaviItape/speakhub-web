@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Eye, AlertTriangle, Users, Target, TrendingUp, CheckCircle, Award, RefreshCw, Download, FileDown } from 'lucide-react';
+import { ArrowLeft, Eye, AlertTriangle, Users, Target, TrendingUp, CheckCircle, Award, RefreshCw, Download, FileDown, Trash2 } from 'lucide-react';
 import DataTable, { type Column } from '../../components/ui/DataTable';
 import Modal from '../../components/ui/Modal';
 import ResultPosterModal from './ResultPosterModal';
+import { useAuth } from '../../contexts/AuthContext';
 import { db } from '../../config/firebase';
-import { collection, query, where, getDocs, doc, getDoc, writeBatch } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, getDoc, writeBatch, deleteDoc } from 'firebase/firestore';
 import { formatIndianDateTime } from '../../utils/dateTime';
 import { formatGoogleDriveImageUrl } from '../../utils/imageUrl';
 import type { Exam, ExamAttempt, ExamQuestion } from '../../types/models';
@@ -43,6 +44,10 @@ const ExamResults: React.FC = () => {
   const [selectedAttempt, setSelectedAttempt] = useState<any>(null);
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [isPosterModalOpen, setIsPosterModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
 
   useEffect(() => {
     if (searchParams.get('openPoster') === 'true') {
@@ -528,6 +533,70 @@ const ExamResults: React.FC = () => {
     document.body.removeChild(link);
   };
 
+  const recordedAttemptsCount = attempts.filter(row => Boolean(row.attempt?.documentId)).length;
+
+  const handleDeleteAttempt = async (row: any) => {
+    if (!isAdmin || isDeleting) return;
+    const attemptDocId = row?.attempt?.documentId;
+    if (!attemptDocId) return;
+
+    const studentLabel = row?.name || 'this student';
+    if (!window.confirm(`Are you sure you want to delete the exam record for "${studentLabel}"? This action cannot be undone.`)) {
+      return;
+    }
+
+    setIsDeleting(true);
+    try {
+      await deleteDoc(doc(db, 'exam_attempts', attemptDocId));
+      if (selectedAttempt?.attempt?.documentId === attemptDocId) {
+        setSelectedAttempt(null);
+        setIsReviewOpen(false);
+      }
+      await fetchData();
+    } catch (error: any) {
+      console.error('Error deleting exam record:', error);
+      alert('Failed to delete exam record: ' + (error?.message || 'Unknown error'));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleDeleteAllAttempts = async () => {
+    if (!isAdmin || isDeleting) return;
+    const attemptIds = Array.from(
+      new Set(
+        attempts
+          .map(row => row.attempt?.documentId)
+          .filter((id): id is string => Boolean(id))
+      )
+    );
+    if (attemptIds.length === 0) return;
+
+    if (!window.confirm(`Are you sure you want to delete ALL ${attemptIds.length} exam record(s) for "${exam?.title || 'this exam'}"? This action cannot be undone.`)) {
+      return;
+    }
+
+    setIsDeleting(true);
+    try {
+      for (let i = 0; i < attemptIds.length; i += 450) {
+        const batch = writeBatch(db);
+        attemptIds.slice(i, i + 450).forEach(id => {
+          batch.delete(doc(db, 'exam_attempts', id));
+        });
+        await batch.commit();
+      }
+      setSelectedAttempt(null);
+      setIsReviewOpen(false);
+      await fetchData();
+      alert(`✅ Deleted ${attemptIds.length} exam record(s) successfully.`);
+    } catch (error: any) {
+      console.error('Error deleting all exam records:', error);
+      alert('Failed to delete all exam records: ' + (error?.message || 'Unknown error'));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   const columns: Column<any>[] = [
     { 
       key: 'rank', 
@@ -628,15 +697,28 @@ const ExamResults: React.FC = () => {
     },
     {
       key: 'actions',
-      header: 'Review',
+      header: isAdmin ? 'Actions' : 'Review',
       hiddenFromExport: true,
       render: (row) => row.attempt ? (
-        <button 
-          className="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-xs font-bold bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded transition" 
-          onClick={() => { setSelectedAttempt(row); setIsReviewOpen(true); }}
-        >
-          <Eye size={15} /> View Sheet
-        </button>
+        <div className="flex items-center gap-2">
+          <button 
+            className="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-xs font-bold bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded transition" 
+            onClick={() => { setSelectedAttempt(row); setIsReviewOpen(true); }}
+          >
+            <Eye size={15} /> View Sheet
+          </button>
+          {isAdmin && row.attempt.documentId && (
+            <button
+              type="button"
+              className="text-red-600 hover:text-red-800 flex items-center gap-1 text-xs font-bold bg-red-50 hover:bg-red-100 px-2.5 py-1.5 rounded transition"
+              onClick={() => handleDeleteAttempt(row)}
+              disabled={isDeleting || isLoading}
+              title="Delete this student's exam record (Admin Only)"
+            >
+              <Trash2 size={15} /> Delete
+            </button>
+          )}
+        </div>
       ) : null
     }
   ];
@@ -656,7 +738,7 @@ const ExamResults: React.FC = () => {
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button 
             type="button"
             className="btn btn-primary flex items-center gap-2"
@@ -709,6 +791,26 @@ const ExamResults: React.FC = () => {
             <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
             Refresh
           </button>
+          {isAdmin && (
+            <button
+              type="button"
+              className="btn btn-outline flex items-center gap-2"
+              style={{
+                backgroundColor: '#fef2f2',
+                borderColor: '#ef4444',
+                color: '#b91c1c',
+                fontWeight: 700,
+                opacity: isLoading || isDeleting || recordedAttemptsCount === 0 ? 0.5 : 1,
+                cursor: isLoading || isDeleting || recordedAttemptsCount === 0 ? 'not-allowed' : 'pointer'
+              }}
+              onClick={handleDeleteAllAttempts}
+              disabled={isLoading || isDeleting || recordedAttemptsCount === 0}
+              title="Delete all recorded exam attempts for this exam (Admin Only)"
+            >
+              <Trash2 size={16} />
+              Delete All{recordedAttemptsCount > 0 ? ` (${recordedAttemptsCount})` : ''}
+            </button>
+          )}
         </div>
       </div>
 
